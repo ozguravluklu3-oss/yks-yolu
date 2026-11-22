@@ -2,6 +2,8 @@
 
 YKS'ye hazırlanan öğrenciler için ücretsiz çalışma araçları sunan, mobil uyumlu bir web uygulaması.
 
+[Web uygulamasını aç](https://ozguravluklu3-oss.github.io/yks-yolu/)
+
 - Kişisel hedefe, alana ve günlük süreye göre çalışma planı.
 - Ders başlıklarına dokunarak açılan TYT, AYT ve YDT konu takibi.
 - Soru kayıtları, deneme net hesabı ve gelişim grafiği.
