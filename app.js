@@ -59,7 +59,8 @@ let state=Y.initial(), storageError=false;
 try {const stored=localStorage.getItem(KEY);if(stored)state=Y.upgrade(JSON.parse(stored));}catch(e){storageError=true;}
 let openSubject='';
 let page='panel',topicExam='TYT',topicSearch='',topicStatus='all',examFilter='TYT',planDate=Y.day(),noteFilter='all',modalKind='',lastFocus=null,modalExam='yks';
-let profileDrafts={};
+let profileDrafts={},profileBase=null,profileDirty=false,remoteRenderPending=false;
+const inputAnchors=new WeakMap();
 const titles={panel:'Öğrenci paneli',plan:'Çalışma planım',konular:'Konu takibi',takip:'Soru & denemeler',yanlislar:'Yanlış defterim',odak:'Odaklanma',ayarlar:'Hedefim ve ayarlar'};
 const fieldNames={sayisal:'Sayısal',ea:'Eşit ağırlık',sozel:'Sözel',dil:'Dil'};
 const themes={
@@ -77,7 +78,7 @@ function applyTheme(){
 }
 function appearanceSection(){
  const selected=themes[state.appearance?.theme]?state.appearance.theme:'violet';
- return '<section class="card settings-card" id="appearance-settings" tabindex="-1"><p class="eyebrow">SANA GÖRE BİR ÇALIŞMA ALANI</p><h2>Arayüz rengini seç</h2><p class="muted">Sana iyi gelen rengi bul. Seçimin anında uygulanır ve bu tarayıcıda hatırlanır.</p><div class="theme-options" role="group" aria-label="Arayüz renk teması">'+Object.entries(themes).map(([key,t])=>'<button type="button" class="theme-choice '+(key===selected?'selected':'')+'" data-action="theme" data-value="'+key+'" data-theme-choice="'+key+'" aria-pressed="'+(key===selected)+'"><span class="theme-preview" style="--preview-bg:'+t.background+';--preview-color:'+t.color+'" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">'+t.name+'</span><span class="theme-description">'+t.description+'</span><span class="theme-check">'+(key===selected?'Seçili':'Seç')+'</span></button>').join('')+'</div></section>';
+ return '<section class="card settings-card" id="appearance-settings" tabindex="-1"><p class="eyebrow">SANA GÖRE BİR ÇALIŞMA ALANI</p><h2>Arayüz rengini seç</h2><p class="muted">Sana iyi gelen rengi bul. Seçimin anında uygulanır; hesabın açıksa diğer cihazlarına da yansır.</p><div class="theme-options" role="group" aria-label="Arayüz renk teması">'+Object.entries(themes).map(([key,t])=>'<button type="button" class="theme-choice '+(key===selected?'selected':'')+'" data-action="theme" data-value="'+key+'" data-theme-choice="'+key+'" aria-pressed="'+(key===selected)+'"><span class="theme-preview" style="--preview-bg:'+t.background+';--preview-color:'+t.color+'" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">'+t.name+'</span><span class="theme-description">'+t.description+'</span><span class="theme-check">'+(key===selected?'Seçili':'Seç')+'</span></button>').join('')+'</div></section>';
 }
 const studyLabel=()=>state.profile.exam==='lgs'?'LGS · 8. sınıf':fieldNames[state.profile.field];
 const studyTypes=()=>state.profile.exam==='lgs'?['LGS']:['TYT','AYT','YDT'];
@@ -97,7 +98,7 @@ const subjectOptions=selected=>Object.keys(Y.subjects).concat(state.topics.map(t
 const input=(name,label,type='text',value='',extra='')=>'<label for="f-'+name+'">'+label+'</label><input id="f-'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>';
 function toast(msg){$('#toast').textContent=msg;$('#toast').style.display='block';clearTimeout(toast.handle);toast.handle=setTimeout(()=>$('#toast').style.display='none',4500);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){toast('Kayıt yapılamadı. Tarayıcı depolama alanını kontrol et veya görselsiz kaydet.');return false;}}
-function mutate(fn){const old=structuredClone(state);fn();if(!save()){state=old;return false;}return true;}
+function mutate(fn,anchor){const old=structuredClone(state);fn();const cloud=window.YKSCloud?.commit(old,state,anchor);if(cloud===false){state=old;return false;}if(cloud===true)return true;if(!save()){state=old;return false;}return true;}
 function empty(title,text,action,label){return '<div class="empty"><span class="empty-symbol" aria-hidden="true">✧</span><h3>'+title+'</h3><p>'+text+'</p>'+(action?'<button class="button" data-action="'+action+'">'+label+'</button>':'')+'</div>';}
 function heading(title,desc,action,label){return '<div class="heading"><div><p class="eyebrow">SENİN YOLUN, SENİN TEMPON</p><h1>'+title+'</h1><p class="muted">'+desc+'</p></div>'+(action?'<button class="button primary" data-action="'+action+'">'+label+'</button>':'')+'</div>';}
 function tasksHTML(tasks){return tasks.length?tasks.map(t=>'<div class="task '+(t.done?'completed':'')+'"><input aria-label="'+esc(t.title)+' tamamlandı" type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+'><div><strong>'+esc(t.title)+'</strong><span class="muted">'+esc(t.subject)+' · '+t.minutes+' dk</span></div><button class="icon-button" data-action="delete-task" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' görevini sil">×</button></div>').join(''):empty('Bugün için temiz bir sayfa','Bir görev ekle veya hedefine göre haftalık planını oluştur.','task','İlk görevimi ekle');}
@@ -142,9 +143,10 @@ function trackingPage(){const rows=scoped('exams').filter(x=>x.type===examFilter
 function notesPage(){const ns=scoped('notes').filter(n=>noteFilter==='all'||(noteFilter==='done'?n.done:!n.done&&n.review<=Y.day()));return heading('Yanlış defterim','Yanlışlarını bir sonraki doğrunun başlangıcına dönüştür.','note','+ Soru ekle')+'<div class="tabs">'+[['all','Tüm sorular'],['due','Tekrar zamanı'],['done','Tekrar edildi']].map(([v,l])=>'<button data-action="note-filter" data-value="'+v+'" class="'+(noteFilter===v?'active':'')+'">'+l+'</button>').join('')+'</div>'+(ns.length?'<div class="note-grid">'+ns.map(n=>'<article class="card note"><div class="row-between"><span class="tag">'+esc(n.subject)+'</span><button class="icon-button" data-action="delete-note" data-id="'+esc(n.id)+'" aria-label="'+esc(n.title)+' sorusunu sil">×</button></div><h3>'+esc(n.title)+'</h3>'+(n.image?'<img src="'+esc(n.image)+'" alt="'+esc(n.title)+' soru görseli" loading="lazy">':'')+'<p class="muted">'+esc(n.question)+'</p><details><summary>Çözüm notunu göster</summary><p>'+esc(n.solution||'Çözüm notu eklenmedi.')+'</p></details><div class="note-actions"><span class="muted">'+(n.done?'Tekrar edildi':'Tekrar: '+dateText(n.review))+'</span><button class="button small '+(n.done?'ghost':'primary')+'" data-action="review-note" data-id="'+esc(n.id)+'">'+(n.done?'Yeniden çalış':'Tekrar ettim')+'</button></div></article>').join('')+'</div>':empty('Yeni bir öğrenme fırsatı','Zorlandığın soruyu ve çözümünü buraya ekle; tekrar zamanı geldiğinde geri dön.','note','İlk sorumu ekle'));}
 function timerPage(){return heading('Odaklanma','Bir seferde tek bir iş. Kalan her şey molanı bekleyebilir.')+'<section class="card timer-card"><div class="tabs"><button data-action="timer-mode" data-value="focus" class="'+(state.timer.mode==='focus'?'active':'')+'">Odaklan</button><button data-action="timer-mode" data-value="break" class="'+(state.timer.mode==='break'?'active':'')+'">Mola ver</button></div><div class="timer-ring" id="timer-ring"><div class="timer-face"><strong id="timer-text">25:00</strong><span id="timer-label"></span></div></div><div class="timer-actions"><button class="button primary" id="timer-start" data-action="timer-toggle">Başlat</button><button class="button" data-action="timer-reset">Sıfırla</button></div><p class="muted">Tamamlanan odak oturumları çalışma sürene eklenir.<br>Mola süreleri ve sıfırlanan oturumlar sayılmaz.</p><div class="timer-settings"><div>'+input('focus-minutes','Çalışma (dk)','number',state.timer.focus,'min="1" max="180" step="1" '+(state.timer.running?'disabled':''))+'</div><div>'+input('break-minutes','Mola (dk)','number',state.timer.break,'min="1" max="60" step="1" '+(state.timer.running?'disabled':''))+'</div></div><p class="form-hint">Sayaç sayfa kapalıyken de bitiş saatine göre hesaplanır. Otomatik olarak yeni oturum başlamaz.</p></section><section class="card" style="max-width:690px;margin:22px auto"><div class="card-head"><h2>Son 7 günlük odak süren</h2></div>'+weekHTML()+'</section>';}
 function settingsPage(){
+ profileBase=structuredClone(state.profile);profileDirty=false;
  profileDrafts={yks:Y.profileForExam(state.profile,'yks'),lgs:Y.profileForExam(state.profile,'lgs')};
  const exam=state.profile.exam;
- return heading('Hedefim ve ayarlar','Sınavını seç. Planın hedefine ve günlük zamanına uyum sağlasın.')+'<section class="card settings-card"><form id="profile-form" data-exam="'+exam+'"><h2>Senin hazırlık yolun</h2><label for="study-exam">Hazırlandığım sınav</label><select id="study-exam" name="exam"><option value="yks" '+(exam==='yks'?'selected':'')+'>YKS · Üniversiteye hazırlık</option><option value="lgs" '+(exam==='lgs'?'selected':'')+'>LGS · 8. sınıf / Liseye hazırlık</option></select>'+input('name','Adın','text',state.profile.name,'maxlength="40" placeholder="Sana nasıl hitap edelim?"')+input('target','Hedefin','text',state.profile.target,'maxlength="120" placeholder="'+targetPlaceholder(exam)+'"')+'<div class="form-grid profile-grid" data-exam="'+exam+'"><div id="profile-field-wrap" '+(exam==='lgs'?'hidden':'')+'><label for="field">Alanım</label><select id="field" name="field" '+(exam==='lgs'?'disabled':'')+'>'+Object.entries(fieldNames).map(([v,l])=>'<option value="'+v+'" '+(state.profile.field===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div>'+input('minutes','Günlük çalışma süresi (dk)','number',state.profile.minutes,'required min="30" max="600" step="15"')+'</div></div><p class="form-hint" id="study-hint">'+studyHint(exam)+'</p><p class="form-hint">YKS ve LGS hedeflerin ile çalışma kayıtların ayrı tutulur. Konu listesini kendi kaynaklarına göre düzenleyebilirsin.</p><button class="button primary" type="submit">Ayarları kaydet</button></form></section>'+appearanceSection()+(window.YKSPWA?.settingsHTML()||'')+'<section class="card settings-card"><h2>Verilerin seninle kalsın</h2><p class="muted">Kayıtların yalnızca bu cihazdaki bu tarayıcıda saklanır. Tarayıcı verilerini silmeden önce yedek indir. Bu sürümde üyelik ve cihazlar arası eşitleme bulunmaz.</p><button class="button" data-action="export">Yedeğimi indir</button></section>';
+ return heading('Hedefim ve ayarlar','Sınavını seç. Planın hedefine ve günlük zamanına uyum sağlasın.')+'<section class="card settings-card"><form id="profile-form" data-exam="'+exam+'"><h2>Senin hazırlık yolun</h2><label for="study-exam">Hazırlandığım sınav</label><select id="study-exam" name="exam"><option value="yks" '+(exam==='yks'?'selected':'')+'>YKS · Üniversiteye hazırlık</option><option value="lgs" '+(exam==='lgs'?'selected':'')+'>LGS · 8. sınıf / Liseye hazırlık</option></select>'+input('name','Adın','text',state.profile.name,'maxlength="40" placeholder="Sana nasıl hitap edelim?"')+input('target','Hedefin','text',state.profile.target,'maxlength="120" placeholder="'+targetPlaceholder(exam)+'"')+'<div class="form-grid profile-grid" data-exam="'+exam+'"><div id="profile-field-wrap" '+(exam==='lgs'?'hidden':'')+'><label for="field">Alanım</label><select id="field" name="field" '+(exam==='lgs'?'disabled':'')+'>'+Object.entries(fieldNames).map(([v,l])=>'<option value="'+v+'" '+(state.profile.field===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div>'+input('minutes','Günlük çalışma süresi (dk)','number',state.profile.minutes,'required min="30" max="600" step="15"')+'</div></div><p class="form-hint" id="study-hint">'+studyHint(exam)+'</p><p class="form-hint">YKS ve LGS hedeflerin ile çalışma kayıtların ayrı tutulur. Konu listesini kendi kaynaklarına göre düzenleyebilirsin.</p><button class="button primary" type="submit">Ayarları kaydet</button></form></section>'+(window.YKSCloud?.accountHTML()||'')+appearanceSection()+(window.YKSPWA?.settingsHTML()||'')+'<section class="card settings-card"><h2>Verilerin seninle kalsın</h2><p class="muted">Hesabına giriş yaptığında kayıtların cihazların arasında eşitlenir. Hesapsız çalışmalar yalnızca bu tarayıcıda kalır. Her zaman kendi yedeğini de indirebilirsin.</p><button class="button" data-action="export">Yedeğimi indir</button></section>';
 }
 function refreshProfileFields(exam){
  const form=$('#profile-form'),previous=form.dataset.exam;
@@ -156,7 +158,7 @@ function refreshProfileFields(exam){
  $('#profile-field-wrap').hidden=exam==='lgs';form.elements.minutes.value=draft.minutes;$('#study-hint').textContent=studyHint(exam);
 }
 
-function render(){applyTheme();if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(topicExam==='LGS')topicExam='TYT';if(examFilter==='LGS')examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage}[page])();window.YKSPWA?.refresh();if(page==='odak')updateTimer();}
+function render(){remoteRenderPending=false;applyTheme();if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(topicExam==='LGS')topicExam='TYT';if(examFilter==='LGS')examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage}[page])();window.YKSPWA?.refresh();if(page==='odak')updateTimer();}
 function showModal(kind){modalKind=kind;modalExam=state.profile.exam;lastFocus=document.activeElement;$('#form-error').textContent='';$('#modal-form').reset();let body='',title='';
  if(kind==='task'){title='Bir adım ekle';body=input('title','Görev','text','','required maxlength="120" placeholder="Örn. Paragraf: 30 soru çöz"')+'<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select><div class="form-grid"><div>'+input('date','Tarih','date',page==='plan'?planDate:Y.day(),'required')+'</div><div>'+input('minutes','Süre (dk)','number',45,'required min="5" max="600" step="5"')+'</div></div>';}
  if(kind==='topic'){title='Konu ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions(state.profile.exam==='lgs'?'LGS Türkçe':topicExam==='TYT'?'TYT Türkçe':state.profile.field==='dil'?'YDT İngilizce':['sayisal','ea'].includes(state.profile.field)?'AYT Matematik':'AYT Edebiyat')+'</select>'+input('title','Konu adı','text','','required maxlength="120"');}
@@ -211,6 +213,7 @@ function updateTimer(){
  if(t.running&&left===0){const focus=t.mode==='focus';if(mutate(()=>{if(focus)state.sessions.push({id:'focus-'+t.end,exam:t.exam||state.profile.exam,date:Y.day(new Date(t.end)),minutes:t.focus});state.timer.running=false;state.timer.end=null;state.timer.remaining=t[t.mode]*60;})){render();toast(focus?'Odak oturumun tamamlandı ve kaydedildi. Mola verebilirsin.':'Molan bitti. Hazır olduğunda yeni oturuma başla.');}}
 }
 async function timerAction(action,value){
+ const timerAnchor=structuredClone(state.timer);
  if(action==='timer-mode'&&!['focus','break'].includes(value))return;
  const timer=state.timer;
  if(action!=='timer-toggle'&&(timer.running||timer.remaining!==timer[timer.mode]*60)){
@@ -223,12 +226,12 @@ async function timerAction(action,value){
   const t=state.timer;
   if(action==='timer-toggle'){
    if(t.running){t.remaining=Y.timerLeft(t);t.running=false;t.end=null;}
-   else{t.end=Date.now()+t.remaining*1000;t.running=true;}
+   else{t.exam=state.profile.exam;t.end=Date.now()+t.remaining*1000;t.running=true;}
   }else{
    if(action==='timer-mode')t.mode=value;
    t.running=false;t.end=null;t.remaining=t[t.mode]*60;
   }
- });
+ },{collection:'timer',id:'main',before:timerAnchor});
  render();
 }
 
@@ -266,7 +269,7 @@ document.addEventListener('click',async e=>{
   const type=types[a.slice(7)];if(!type)return;
   const [collection,label,acceptLabel]=type,record=state[collection].find(x=>x.id===id);if(!record)return;
   if(!await YKSConfirm.ask({title:label+' silinsin mi?',message:'“'+(record.title||record.subject||'Bu kayıt')+'” kalıcı olarak silinecek.',acceptLabel,danger:true}))return;
-  if(mutate(()=>state[collection]=state[collection].filter(x=>x.id!==id))){render();toast('Kayıt silindi.');}return;
+  if(mutate(()=>state[collection]=state[collection].filter(x=>x.id!==id),{collection,id,before:structuredClone(record)})){render();toast('Kayıt silindi.');}return;
  }
  if(a.startsWith('timer-')){await timerAction(a,b.dataset.value);return;}
  if(a==='export'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='yks-yolu-yedek-'+Y.day()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Veri yedeğin indiriliyor.');}
@@ -277,16 +280,17 @@ document.addEventListener('toggle',e=>{
  else if(openSubject===group.dataset.subject)openSubject='';
 },true);
 document.addEventListener('input',e=>{
+ if(e.target.closest('#profile-form'))profileDirty=true;
  if(e.target.id==='topic-search'){topicSearch=e.target.value;$('#topic-list').innerHTML=topicList();}
  if(e.target.closest('#modal-form'))updateExam();
 });
 document.addEventListener('change',e=>{
  const el=e.target;
- if(el.id==='study-exam'){refreshProfileFields(el.value);return;}
+ if(el.id==='study-exam'){profileDirty=true;refreshProfileFields(el.value);return;}
  if(el.dataset.task){mutate(()=>state.tasks.find(t=>t.id===el.dataset.task).done=el.checked);render();}
  if(el.dataset.topic){
   openSubject=el.closest('.subject-group')?.dataset.subject||openSubject;
-  if(mutate(()=>state.topics.find(t=>t.id===el.dataset.topic).status=Number(el.value))){
+  if(mutate(()=>state.topics.find(t=>t.id===el.dataset.topic).status=Number(el.value),inputAnchors.get(el))){
    $('#topic-list').innerHTML=topicList();
    [...document.querySelectorAll('[data-topic]')].find(x=>x.dataset.topic===el.dataset.topic)?.focus({preventScroll:true});
   }
@@ -301,13 +305,13 @@ document.addEventListener('submit',async e=>{
  const fd=new FormData(e.target),minutes=Number(fd.get('minutes')),exam=fd.get('exam');
  if(!['yks','lgs'].includes(exam))return;
  if(!Number.isInteger(minutes)||minutes<30||minutes>600){toast('Günlük süre 30–600 dakika arasında olmalı.');return;}
- const switching=exam!==state.profile.exam,t=state.timer;
+ const switching=exam!==profileBase.exam,t=state.timer;
  if(switching&&(t.running||t.remaining!==t[t.mode]*60)&&!await YKSConfirm.ask({title:'Hazırlık sınavı değiştirilsin mi?',message:'Açık odak oturumu sıfırlanacak. Tamamlanan çalışmaların ve diğer sınava ait kayıtların korunur.',acceptLabel:'Sınavı değiştir'}))return;
  if(mutate(()=>{
-  state.profile=Y.changeProfile(state.profile,{exam,name:String(fd.get('name')).trim(),target:String(fd.get('target')).trim(),field:fd.get('field'),minutes});
+  state.profile=Y.changeProfile(profileBase,{exam,name:String(fd.get('name')).trim(),target:String(fd.get('target')).trim(),field:fd.get('field'),minutes});
   if(switching){state.timer.running=false;state.timer.end=null;state.timer.mode='focus';state.timer.remaining=state.timer.focus*60;}
-  state.timer.exam=exam;
- })){openSubject='';topicSearch='';topicStatus='all';render();toast((exam==='lgs'?'LGS':'YKS')+' hazırlık ayarların kaydedildi.');}
+  if(switching)state.timer.exam=exam;
+ },{collection:'profile',id:'main',before:YKSSync.documents({...state,profile:profileBase}).get(YKSSync.key('profile','main'))})){openSubject='';topicSearch='';topicStatus='all';render();toast((exam==='lgs'?'LGS':'YKS')+' hazırlık ayarların kaydedildi.');}
 });
 
 $('#modal-form').addEventListener('submit',handleSubmit);
@@ -321,7 +325,7 @@ document.querySelector('.mobile-nav').addEventListener('click',e=>{
 window.addEventListener('hashchange',()=>{YKSConfirm.cancel();render();$('#content').focus({preventScroll:true});window.scrollTo(0,0);});
 window.addEventListener('pageshow',()=>{updateTimer();updateDailyMotivation();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTimer();updateDailyMotivation();}});
-window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const updated=JSON.parse(e.newValue);if(updated.version===1){state=Y.upgrade(updated);applyTheme();if(!$('#modal').open&&page!=='ayarlar')render();}}catch(err){toast('Diğer sekmedeki kayıt okunamadı.');}}});
+window.addEventListener('storage',e=>{if(!window.YKSCloud?.signedIn&&e.key===KEY&&e.newValue){try{const updated=JSON.parse(e.newValue);if(updated.version===1){state=Y.upgrade(updated);applyTheme();if(!$('#modal').open&&page!=='ayarlar')render();}}catch(err){toast('Diğer sekmedeki kayıt okunamadı.');}}});
 const mobileHeader=window.matchMedia('(max-width:760px)');
 function positionBreadcrumb(){
  const breadcrumb=$('#breadcrumb');
@@ -333,3 +337,14 @@ mobileHeader.addEventListener('change',positionBreadcrumb);
 positionBreadcrumb();
 render();updateTimer();setInterval(updateTimer,1000);setInterval(updateDailyMotivation,1000);
 if(storageError)toast('Önceki kayıtlar okunamadı. Verileri silmeden önce tarayıcı depolamasını kontrol et.');
+
+// Remote updates change data immediately; preserve open forms until the user finishes.
+function cloudReceive(next){
+ state=next;applyTheme();
+ if(!document.querySelector('dialog[open]')&&!profileDirty&&!document.activeElement?.matches('input,select,textarea'))render();else remoteRenderPending=true;
+}
+document.addEventListener('focusin',e=>{
+ const el=e.target;if(el.dataset.topic){const record=state.topics.find(x=>x.id===el.dataset.topic);if(record)inputAnchors.set(el,{collection:'topics',id:record.id,before:structuredClone(record)});}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(remoteRenderPending&&!profileDirty&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,select,textarea'))render();},120));
+window.YKSCloud?.init({receive:cloudReceive,repaint:()=>render(),toast});

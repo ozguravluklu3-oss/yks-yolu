@@ -2,7 +2,7 @@
 
 YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil uyumlu bir web uygulaması.
 
-[Web uygulamasını aç](https://ozguravluklu3-oss.github.io/yks-yolu/)
+[Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)
 
 - YKS veya LGS hedefine ve günlük süreye göre çalışma planı.
 - Ders başlıklarına dokunarak açılan TYT, AYT, YDT ve 8. sınıf LGS konu takibi.
@@ -13,15 +13,23 @@ YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil 
 
 ## Kullanım
 
-`index.html` dosyasını güncel bir tarayıcıda açın. Kurulum ve üyelik gerekmez.
+Uygulamayı yukarıdaki adresten açın. Sağ üstteki hesap düğmesinden e-posta ve en az 12 karakterlik parolayla hesap oluşturun. Aynı hesapla diğer cihazda giriş yaptığınızda kayıtlar sayfa yenilenmeden eşitlenir. Hesapsız kullanım da devam eder.
 
-Kayıtlar tarayıcıdaki `localStorage` alanında saklanır. Cihazlar ve farklı site adresleri arasında otomatik olarak eşitlenmez. Tarayıcı verilerini silmeden önce Ayarlar bölümünden yedek indirin. Sorular, görseller ve kişisel çalışma kayıtları bu GitHub deposuna gönderilmez.
+Hesaplı kayıtların asıl kopyası Cloudflare D1 veritabanındadır. Her hesap için bir Durable Object yazmaları sıraya koyar ve WebSocket üzerinden diğer cihazlara değişiklik bildirir. Farklı kayıtlar ve aynı kaydın farklı alanları birleştirilir. Aynı alan iki farklı şekilde değiştirilirse uygulama içinde seçim istenir.
+
+Bağlantı kesildiğinde hesabın son kopyası ve bekleyen işlemler IndexedDB'de tutulur. Bağlantı döndüğünde bekleyen işlemler benzersiz işlem kimliğiyle tekrar gönderilir. Tarayıcı depolamasını silmek henüz gönderilmemiş kayıtları silebilir; Ayarlar'dan yedek indirin. Hesapsız kayıtlar ayrı `localStorage` alanında kalır. Fotoğraflar ve çalışma kayıtları bu GitHub deposuna yüklenmez.
+
+Her cihazın ayrı HTTPOnly/Secure/SameSite oturum çerezi bulunur. Parolalar scrypt ve rastgele tuzla özetlenir. Ayarlar'dan cihaz oturumlarını kapatabilir, parolayı değiştirebilir ve hesabı silebilirsiniz. E-posta gönderme servisi ve e-posta doğrulaması kurulmamıştır. Parola kurtarma için hesap oluştururken gösterilen kurtarma kodunu saklayın; her kullanımda veya yenilemede önceki kod geçersiz olur.
+
+[Eski GitHub Pages sitesi](https://ozguravluklu3-oss.github.io/yks-yolu/) yerel kayıtları korur. Hesaplı sürümde Ayarlar → **Eski siteden aktar**, eski site penceresinde onay, ardından hesaplı sürümde aktarım onayı kullanılır. Yeni hesap aynı adresteki hesapsız kayıtları da isteğe bağlı aktarır. Ortak kayıtlarda aktarılan yerel seçimlerin kullanılacağı onayda belirtilir.
+
+Cloudflare ücretsiz kotaları geçerlidir. Uygulama hesap başına 25 MB ve görsel başına 400 KB sınırı uygular. Kota veya bağlantı hatalarında bekleyen kayıtlar silinmez.
 
 ## GitHub Pages
 
-Bu depo bağımlılık gerektirmeyen statik HTML, CSS ve JavaScript dosyaları içerir. GitHub Pages yayın kaynağı `main` dalının kök klasörüdür (`/`). `.nojekyll` dosyası sayesinde ek bir derleme adımı gerekmez.
+Bu depo statik uygulama dosyalarını ve Cloudflare Worker sunucusunu içerir. GitHub Pages yayın kaynağı `main` dalının kök klasörüdür (`/`); burası eski yerel sürüm ve aktarım köprüsüdür. Hesap istekleri ana Cloudflare adresinde aynı kaynak üzerinden çalışır.
 
-Site güncellemeleri `main` dalına gönderildiğinde GitHub Pages yeniden yayımlar. Alan ve tema seçimleri uygulamanın Ayarlar bölümündedir.
+`main` dalına push GitHub Pages'i günceller; Cloudflare yayını ayrıca `npm run deploy` ile yapılır. Kurulum, gizli anahtarlar ve test komutları için [sunucu rehberine](DEPLOYMENT.md) bakın. Alan ve tema seçimleri uygulamanın Ayarlar bölümündedir.
 
 ## YKS / LGS seçimi
 
@@ -55,7 +63,7 @@ node --test tests/lgs-core.test.cjs
 
 Uygulamayı HTTPS web adresinden açın ve Ayarlar'daki kurulum bölümünü kullanın. Destekleyen tarayıcılarda doğrudan yükleme düğmesi gösterilir. iPhone ve iPad'de Safari'nin Paylaş menüsündeki **Ana Ekrana Ekle** seçeneği de kullanılabilir.
 
-İlk çevrimiçi açılışta uygulama dosyaları hazırlanır; ardından sayfalar internet bağlantısı olmadan açılabilir. Çalışma kayıtları aynı tarayıcıdaki yerel depolamada kalır. PWA kurulumu hesap veya cihazlar arası eşitleme eklemez.
+İlk çevrimiçi açılışta uygulama dosyaları hazırlanır; ardından sayfalar internet bağlantısı olmadan açılabilir. Hesaplı kayıtlarda çevrimdışı işlemler IndexedDB kuyruğunda tutulur, bağlantı dönünce eşitlenir. Service Worker yalnızca uygulama dosyalarını önbelleğe alır; `/api/` yanıtlarını önbelleğe almaz. Eski GitHub adresindeki PWA'nın kendi kaynağı vardır; hesaplı sürümü ana Cloudflare adresinden ayrıca yükleyin.
 
 Yeni bir uygulama paketi hazır olduğunda **Güncelle** ve **Sonra** seçenekleri gösterilir. Kullanıcı güncellemeyi seçtiğinde sayfa yenilenir; kaydedilmiş çalışma verileri korunur.
 

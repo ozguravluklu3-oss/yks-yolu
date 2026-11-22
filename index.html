@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="appearance-init.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="themes.css">
-<script src="core.js" defer></script><script src="pwa.js" defer></script><script src="app.js" defer></script>
+<script src="core.js" defer></script><script src="pwa.js" defer></script><script src="cloud-config.js" defer></script><script src="sync-core.js" defer></script><script src="cloud.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
 <aside class="sidebar">
@@ -27,10 +27,10 @@
 <a href="#yanlislar" data-page="yanlislar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M2 7h5m-5 5h5m-5 5h5m5-9 5 5m0-5-5 5"/></svg> Yanlış defterim</a>
 <a href="#odak" data-page="odak"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3m7 2 2-2"/></svg> Odaklanma</a>
 </nav>
-<div class="side-bottom"><div class="free-tag">Senin emeğin. Senin yolun.<p>Tüm çalışma araçları ücretsiz.</p></div><a href="#ayarlar" class="settings-link">⚙ Hedefim ve ayarlar</a><small>Verilerin bu tarayıcıda saklanır.<br>Cihazlar arasında eşitlenmez.</small></div>
+<div class="side-bottom"><div class="free-tag">Senin emeğin. Senin yolun.</div><a href="#ayarlar" class="settings-link">⚙ Hedefim ve ayarlar</a><small>Hesabınla giriş yap.<br>Çalışmaların her cihazında.</small></div>
 </aside>
 <main id="main">
-<header class="topbar"><span id="breadcrumb">Çalışma alanım / Öğrenci paneli</span><div class="topbar-tools"><button class="appearance-button" data-action="appearance" aria-label="Arayüz rengini seç" title="Arayüz rengini seç"><span aria-hidden="true">◐</span><span class="appearance-label">Görünüm</span></button><button class="avatar" data-action="settings" aria-label="Hedef ve profil ayarlarını aç">Ö</button></div></header>
+<header class="topbar"><span id="breadcrumb">Çalışma alanım / Öğrenci paneli</span><div class="topbar-tools"><button class="appearance-button" data-action="appearance" aria-label="Arayüz rengini seç" title="Arayüz rengini seç"><span aria-hidden="true">◐</span><span class="appearance-label">Görünüm</span></button><button class="avatar" data-cloud="account" aria-label="Hesabımı aç">Ö</button></div></header>
 <div id="content" tabindex="-1"></div>
 <footer>YKS Yolu <span>Bir günde değil, her gün.</span></footer>
 </main>

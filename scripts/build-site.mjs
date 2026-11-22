@@ -1,0 +1,7 @@
+import {mkdir,copyFile,cp} from 'node:fs/promises';
+const files=['index.html','style.css','themes.css','core.js','app.js','appearance-init.js','pwa.js','sw.js','manifest.webmanifest','icon.svg','cloud-config.js','sync-core.js','cloud.js'];
+const output=new URL('../public/yks-yolu/',import.meta.url);
+await mkdir(output,{recursive:true});
+for(const file of files)await copyFile(new URL('../'+file,import.meta.url),new URL(file,output));
+await cp(new URL('../icons/',import.meta.url),new URL('icons/',output),{recursive:true});
+console.log('Yalnızca herkese açık uygulama dosyaları paketlendi.');
