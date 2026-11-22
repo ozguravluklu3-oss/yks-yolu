@@ -55,4 +55,10 @@ Veritabanı kurtarma için Cloudflare D1 Time Travel kullanılabilir; saklama s�
 
 Kaynaklar: [D1 batch atomikliği](https://developers.cloudflare.com/d1/worker-api/d1-database/), [D1 kotaları](https://developers.cloudflare.com/d1/platform/limits/), [Durable Objects WebSocket hibernation](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/), [Better Auth](https://www.better-auth.com/docs).
 
+## Yönetici sürümü
+
+`0003_admin.sql` ile `user.admin`, `user.suspended` ve `admin_audit` eklendi. Geçiş mevcut hesaplara varsayılan `admin=0`, `suspended=0` verir. İlk yetkili hesap D1'den açıkça seçilir. Better Auth ek rol alanlarını kullanıcı girdisi olarak kabul etmez; sunucu her yönetici isteğinde gerçek D1 rolünü doğrular. [Yönetici rehberi](ADMIN.md) kullanım, güvenlik sınırları ve canlı test komutlarını içerir.
+
+Yönetici öğrenci kayıtlarını da `SyncRoom` üzerinden değiştirir. Böylece D1, bellekteki kopya, revizyon, idempotent işlem kimliği ve WebSocket bildirimleri aynı akışta kalır. Yönetici yazmaları işlem geçmişiyle aynı batch içinde kaydedilir. Öğrenci oturumlarını kapatan işlemler D1 oturumlarını siler ve ilgili odadaki bağlantıları kapatır. Yönetici panelinin öğrenci verileri çevrimdışı hesaba kopyalanmaz.
+
 Tarayıcı kontrolü Windows üzerinde Edge kullanır. Farklı bir Chromium tarayıcı için `YKS_BROWSER` ortam değişkenine çalıştırılabilir dosya yolunu verin. Ekran görüntüsü `test-results/` altına kaydedilir.

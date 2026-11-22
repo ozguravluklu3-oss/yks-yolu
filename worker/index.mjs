@@ -15,15 +15,17 @@ export default {async fetch(request,env){
    if((mutating||url.pathname==='/api/live')&&(origin!==url.origin||mutating&&(request.headers.get('X-YKS-Request')!=='1'||!request.headers.get('Content-Type')?.includes('application/json'))))return json({error:'İstek doğrulanamadı.'},403);
    if(mutating){const length=Number(request.headers.get('Content-Length'));if(length>3*1024*1024)return json({error:'İstek çok büyük.'},413);const text=await request.clone().text();if(text.length>3*1024*1024)return json({error:'İstek çok büyük.'},413);try{JSON.parse(text);}catch{return json({error:'Geçersiz istek.'},400);}}
    const auth=env.AUTH.get(env.AUTH.idFromName('accounts'));
-   if(url.pathname.startsWith('/api/auth/')||url.pathname.startsWith('/api/account/'))response=await auth.fetch(request);
+   if(url.pathname.startsWith('/api/auth/')||url.pathname.startsWith('/api/account/')||url.pathname.startsWith('/api/admin/'))response=await auth.fetch(request);
    else{
     const check=new Request(new URL('/internal/check',url),{headers:request.headers}),verified=await auth.fetch(check);
     if(!verified.ok)return verified;
     const identity=await verified.json();
+    const expectedOwner=request.headers.get('X-YKS-Owner')||(url.pathname==='/api/live'?url.searchParams.get('owner'):null);
+    if(expectedOwner&&expectedOwner!==identity.user.id)return json({error:'Hesap başka bir sekmede değişmiş. Yeniden giriş yap.',code:'ACCOUNT_CHANGED'},401);
     if(url.pathname==='/api/me')response=json(identity);
     else if(['/api/state','/api/sync','/api/live'].includes(url.pathname)&&((url.pathname==='/api/sync')===mutating)){
-     if(mutating){const body=await request.clone().json();if(body.owner&&body.owner!==identity.user.id)return json({error:'Bu değişiklik başka bir hesaba ait. Önce ilgili hesaba giriş yap.'},403);}
-     const headers=new Headers(request.headers);headers.set('X-User-Id',identity.user.id);headers.set('X-User-Name',encodeURIComponent(identity.user.name));headers.set('X-Session-Id',identity.session.id);headers.set('X-Session-Expires',String(new Date(identity.session.expiresAt).getTime()));
+     if(mutating){const body=await request.clone().json();if(body.owner&&body.owner!==identity.user.id)return json({error:'Bu değişiklik başka bir hesaba ait. Önce ilgili hesaba giriş yap.',code:'ACCOUNT_CHANGED'},403);}
+     const headers=new Headers(request.headers);headers.delete('X-Admin-Id');headers.set('X-User-Id',identity.user.id);headers.set('X-User-Name',encodeURIComponent(identity.user.name));headers.set('X-Session-Id',identity.session.id);headers.set('X-Session-Expires',String(new Date(identity.session.expiresAt).getTime()));
      response=await env.ROOMS.get(env.ROOMS.idFromName(identity.user.id)).fetch(new Request(request,{headers}));
     }else response=json({error:'İşlem bulunamadı.'},404);
    }

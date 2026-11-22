@@ -3,6 +3,7 @@ import '../core.js';
 import '../sync-core.js';
 import {validateOperation,validateDocument} from './validate.mjs';
 import {json} from './auth.mjs';
+import {auditStatement,auditGuard} from './admin.mjs';
 const S=globalThis.YKSSync,Y=globalThis.YKS;
 export class SyncRoom extends DurableObject {
  constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.queue=Promise.resolve();ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));}
@@ -24,6 +25,13 @@ export class SyncRoom extends DurableObject {
   }
   const userId=request.headers.get('X-User-Id');if(!userId)return json({error:'Yetkisiz işlem.'},401);
   try{
+   const adminId=request.headers.get('X-Admin-Id');let actor=null,target=null;
+   if(adminId){
+    actor=await this.env.DB.prepare('SELECT id,name,admin,suspended FROM user WHERE id=?').bind(adminId).first();
+    if(actor?.admin!==1||actor.suspended===1)return json({error:'Yönetici yetkin yok.'},403);
+    target=await this.env.DB.prepare('SELECT id,email FROM user WHERE id=? AND admin=0').bind(userId).first();
+    if(!target)return json({error:'Öğrenci bulunamadı.'},404);
+   }else{const account=await this.env.DB.prepare('SELECT suspended FROM user WHERE id=?').bind(userId).first();if(!account||account.suspended===1)return json({error:'Bu hesap kullanıma kapalı.'},401);}
    await this.load(userId,decodeURIComponent(request.headers.get('X-User-Name')||''));
    if(url.pathname==='/api/live'){
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'WebSocket gerekli.'},426);
@@ -43,11 +51,12 @@ export class SyncRoom extends DurableObject {
    if(previous)return json({ok:true,revision:previous.revision,duplicate:true});
    const result=S.apply(this.docs,op.changes);
    if(result.conflicts.length)return json({error:'Aynı kayıt başka bir cihazda değiştirildi.',conflicts:result.conflicts,revision:this.revision},409);
-   const revision=this.revision+1,queries=[],sizes=new Map(this.sizes);let bytes=this.bytes;
-   for(const c of op.changes){const k=S.key(c.collection,c.id),value=result.docs.get(k);validateDocument(c.collection,c.id,value);const data=value===null?null:JSON.stringify(value),size=data===null?0:new TextEncoder().encode(data).length;bytes+=size-(sizes.get(k)||0);sizes.set(k,size);queries.push(this.env.DB.prepare('INSERT INTO app_records VALUES (?,?,?,?,?) ON CONFLICT(user_id,collection,record_id) DO UPDATE SET data=excluded.data,revision=excluded.revision').bind(userId,c.collection,c.id,data,revision));}
+   const revision=this.revision+1,queries=[],sizes=new Map(this.sizes),auditId=actor?crypto.randomUUID():null;let bytes=this.bytes;
+   if(actor)queries.push(auditStatement(this.env.DB,{id:auditId,actor,target,action:'student.records',details:{count:op.changes.length,collections:[...new Set(op.changes.map(c=>c.collection))],added:op.changes.filter(c=>c.before===null).length,removed:op.changes.filter(c=>c.after===null).length}}));
+   for(const c of op.changes){const k=S.key(c.collection,c.id),value=result.docs.get(k);validateDocument(c.collection,c.id,value);const data=value===null?null:JSON.stringify(value),size=data===null?0:new TextEncoder().encode(data).length;bytes+=size-(sizes.get(k)||0);sizes.set(k,size);const sql='INSERT INTO app_records SELECT ?,?,?,?,?'+(actor?' WHERE '+auditGuard:' WHERE 1')+' ON CONFLICT(user_id,collection,record_id) DO UPDATE SET data=excluded.data,revision=excluded.revision';queries.push(this.env.DB.prepare(sql).bind(userId,c.collection,c.id,data,revision,...(actor?[auditId]:[])));}
    if(bytes>25*1024*1024)return json({error:'Hesap depolaman doldu. Yedek indirip eski görselleri azaltabilirsin.'},413);
-   queries.push(this.env.DB.prepare('UPDATE app_meta SET revision=?,storage_bytes=? WHERE user_id=?').bind(revision,Math.max(0,bytes),userId),this.env.DB.prepare('INSERT INTO applied_operations VALUES (?,?,?,?)').bind(userId,op.id,revision,Date.now()));
-   await this.env.DB.batch(queries);this.docs=result.docs;this.revision=revision;this.bytes=Math.max(0,bytes);this.sizes=sizes;
+   queries.push(this.env.DB.prepare('UPDATE app_meta SET revision=?,storage_bytes=? WHERE user_id=?'+(actor?' AND '+auditGuard:'')).bind(revision,Math.max(0,bytes),userId,...(actor?[auditId]:[])),this.env.DB.prepare('INSERT INTO applied_operations SELECT ?,?,?,?'+(actor?' WHERE '+auditGuard:'')).bind(userId,op.id,revision,Date.now(),...(actor?[auditId]:[])));
+   const results=await this.env.DB.batch(queries);if(actor&&!results[0].meta.changes)return json({error:'Yönetici yetkin kaldırılmış veya öğrenci hesabı değişmiş.'},403);this.docs=result.docs;this.revision=revision;this.bytes=Math.max(0,bytes);this.sizes=sizes;
    for(const socket of this.ctx.getWebSockets()){try{const info=socket.deserializeAttachment();if(info.expires<=Date.now())socket.close(4001,'Oturum süresi doldu');else socket.send(JSON.stringify({type:'changed',revision}));}catch{}}
    return json({ok:true,revision});
   }catch(error){if(error?.message?.includes('D1')||error?.message?.includes('SQL')){console.error('sync database failed');return json({error:'Kayıt servisine ulaşılamıyor.'},503);}return json({error:error.message||'Kayıt işlenemedi.'},400);}

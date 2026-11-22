@@ -61,7 +61,7 @@ let openSubject='';
 let page='panel',topicExam='TYT',topicSearch='',topicStatus='all',examFilter='TYT',planDate=Y.day(),noteFilter='all',modalKind='',lastFocus=null,modalExam='yks';
 let profileDrafts={},profileBase=null,profileDirty=false,remoteRenderPending=false;
 const inputAnchors=new WeakMap();
-const titles={panel:'Öğrenci paneli',plan:'Çalışma planım',konular:'Konu takibi',takip:'Soru & denemeler',yanlislar:'Yanlış defterim',odak:'Odaklanma',ayarlar:'Hedefim ve ayarlar'};
+const titles={panel:'Öğrenci paneli',plan:'Çalışma planım',konular:'Konu takibi',takip:'Soru & denemeler',yanlislar:'Yanlış defterim',odak:'Odaklanma',ayarlar:'Hedefim ve ayarlar',yonetim:'Yönetici paneli'};
 const fieldNames={sayisal:'Sayısal',ea:'Eşit ağırlık',sozel:'Sözel',dil:'Dil'};
 const themes={
  violet:{name:'Mor',description:'Sakin ve tanıdık',color:'#615bcd',background:'#f3f1ff'},
@@ -158,7 +158,7 @@ function refreshProfileFields(exam){
  $('#profile-field-wrap').hidden=exam==='lgs';form.elements.minutes.value=draft.minutes;$('#study-hint').textContent=studyHint(exam);
 }
 
-function render(){remoteRenderPending=false;applyTheme();if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(topicExam==='LGS')topicExam='TYT';if(examFilter==='LGS')examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage}[page])();window.YKSPWA?.refresh();if(page==='odak')updateTimer();}
+function render(){remoteRenderPending=false;applyTheme();if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(topicExam==='LGS')topicExam='TYT';if(examFilter==='LGS')examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage,yonetim:()=>window.YKSAdmin.html()}[page])();window.YKSAdmin?.syncLinks();if(page==='yonetim')window.YKSAdmin.mount();window.YKSPWA?.refresh();if(page==='odak')updateTimer();}
 function showModal(kind){modalKind=kind;modalExam=state.profile.exam;lastFocus=document.activeElement;$('#form-error').textContent='';$('#modal-form').reset();let body='',title='';
  if(kind==='task'){title='Bir adım ekle';body=input('title','Görev','text','','required maxlength="120" placeholder="Örn. Paragraf: 30 soru çöz"')+'<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select><div class="form-grid"><div>'+input('date','Tarih','date',page==='plan'?planDate:Y.day(),'required')+'</div><div>'+input('minutes','Süre (dk)','number',45,'required min="5" max="600" step="5"')+'</div></div>';}
  if(kind==='topic'){title='Konu ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions(state.profile.exam==='lgs'?'LGS Türkçe':topicExam==='TYT'?'TYT Türkçe':state.profile.field==='dil'?'YDT İngilizce':['sayisal','ea'].includes(state.profile.field)?'AYT Matematik':'AYT Edebiyat')+'</select>'+input('title','Konu adı','text','','required maxlength="120"');}
@@ -210,7 +210,7 @@ async function handleSubmit(e){
 function updateTimer(){
  const t=state.timer,left=Y.timerLeft(t);
  if(page==='odak'&&$('#timer-text')){const total=t[t.mode]*60;$('#timer-text').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('#timer-label').textContent=t.mode==='focus'?'Şimdi sadece çalışmana odaklan.':'Bir nefes al, kendine zaman ayır.';$('#timer-start').textContent=t.running?'Duraklat':'Başlat';$('#timer-ring').style.setProperty('--progress',Math.min(100,Math.max(0,(1-left/total)*100))+'%');}
- if(t.running&&left===0){const focus=t.mode==='focus';if(mutate(()=>{if(focus)state.sessions.push({id:'focus-'+t.end,exam:t.exam||state.profile.exam,date:Y.day(new Date(t.end)),minutes:t.focus});state.timer.running=false;state.timer.end=null;state.timer.remaining=t[t.mode]*60;})){render();toast(focus?'Odak oturumun tamamlandı ve kaydedildi. Mola verebilirsin.':'Molan bitti. Hazır olduğunda yeni oturuma başla.');}}
+ if(t.running&&left===0){const focus=t.mode==='focus';if(mutate(()=>{if(focus)state.sessions.push({id:'focus-'+t.end,exam:t.exam||state.profile.exam,date:Y.day(new Date(t.end)),minutes:t.focus});state.timer.running=false;state.timer.end=null;state.timer.remaining=t[t.mode]*60;})){if(page!=='yonetim')render();toast(focus?'Odak oturumun tamamlandı ve kaydedildi. Mola verebilirsin.':'Molan bitti. Hazır olduğunda yeni oturuma başla.');}}
 }
 async function timerAction(action,value){
  const timerAnchor=structuredClone(state.timer);
@@ -341,6 +341,7 @@ if(storageError)toast('Önceki kayıtlar okunamadı. Verileri silmeden önce tar
 // Remote updates change data immediately; preserve open forms until the user finishes.
 function cloudReceive(next){
  state=next;applyTheme();
+ if(page==='yonetim')return;
  if(!document.querySelector('dialog[open]')&&!profileDirty&&!document.activeElement?.matches('input,select,textarea'))render();else remoteRenderPending=true;
 }
 document.addEventListener('focusin',e=>{

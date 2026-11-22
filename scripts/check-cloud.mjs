@@ -35,6 +35,8 @@ try{
  const secondEmail='other-'+email;await ok(other.request('auth/sign-up/email',{name:'Başka Öğrenci',email:secondEmail,password}));otherRegistered=true;
  assert.equal((await other.request('sync',{...first,owner:identity.user.id})).status,403);
  assert.equal((await ok(other.request('state'))).state.tasks.length,0);
+ assert.equal((await other.request('state',undefined,{headers:{'X-YKS-Owner':identity.user.id}})).status,401);
+ assert.equal((await other.request('account/devices',undefined,{headers:{'X-YKS-Owner':identity.user.id}})).status,401);
  const devices=await ok(a.request('account/devices'));assert.equal(devices.devices.length,2);assert.ok(devices.devices.every(d=>!d.token));
  const remote=devices.devices.find(d=>!d.current);await ok(a.request('account/revoke',{id:remote.id}));assert.equal((await b.request('state')).status,401);
  // Other users cannot revoke the first user's session.

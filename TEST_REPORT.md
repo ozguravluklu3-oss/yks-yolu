@@ -1,0 +1,38 @@
+# Son kontrol — 22 Kasım 2026
+
+Yayın: https://yks-yolu.yks-yolu.workers.dev/yks-yolu/
+
+PWA paketi: `v6`. Cloudflare Worker sürümü: `9b16da26-6887-4aff-82a9-bcc3faf12706`.
+
+## Geçen kontroller
+
+| Alan | Sonuç |
+| --- | --- |
+| Birim ve SQLite testleri | 21 test geçti. YKS/LGS geçişi, netler, plan kapsamı, alan bazlı birleştirme, çakışma atomikliği, yönetici veri işlemleri, kayıt doğrulama. |
+| Normal hesap API | Canlı D1 üzerinde kayıt/giriş, güvenli çerezler, iki cihaz, kullanıcı yalıtımı, CSRF, tekrar gönderme, delta eşitleme, oturum iptali, tek kullanımlık kurtarma ve hesap silme geçti. |
+| Yönetici API | Varsayılan öğrenci rolü, kayıt isteğiyle yetki alınamaması, güncel rol kontrolü, yetki kaldırma, yönetici hesaplarını hedefleyememe, arama, detay, düzenleme, işlem geçmişi, parola yenileme, dondurma/açma ve e-posta sürüm kontrolü geçti. |
+| Yönetici tarayıcı testi | Ayrı yönetici ve öğrenci tarayıcılarında profil alanlarının birleşmesi, eski taslağın reddedilip korunması, görev/konu/soru/LGS denemesi/görsel/odak düzenlemesi, silme, otomatik izleme, dondurma/açma, canlı parola yenileme ve geçmiş geçti. |
+| Normal öğrenci tarayıcı testi | İki ayrı tarayıcıda sayfa yenilenmeden eşitleme, eşzamanlı değişiklikler, form taslağı koruma, çakışma seçimi, çevrimdışı yeniden açma ve kuyruk gönderimi, plan, görsel ve oturum iptali geçti. |
+| Mobil ve temalar | 390 piksel mobil genişlik ve altı tema kontrol edildi. Yönetici kayıt penceresi yatay taşma yapmadı. |
+| Uygulama içi onaylar | Beş kayıt silme türü, plan yenileme, sayaç sıfırlama/mod değişimi, Vazgeç/Escape/dış alan ve klavye odağı geçti. Tarayıcı JavaScript onayı sayısı: 0. |
+| YKS/LGS ekranları | Eski kayıt geçişi, ayrı hedefler/planlar, altı LGS dersi, 90 soruluk deneme, üç yanlış net hesabı ve görselli defter geçti. |
+| PWA | Kurulum koşulları, simgeler, yedi çevrimdışı bölüm, kayıtların korunması, kullanıcı seçimiyle güncelleme ve uygulamaya özel önbellek geçti. |
+| Önbellek ve yetki sınırları | API yanıtları Service Worker'a alınmadı. Yöneticinin incelediği öğrenci verisi yönetici hesabının IndexedDB kopyasına yazılmadı. Beklenen hesap ile oturum uyuşmuyorsa okuma ve yönetim istekleri reddedildi. |
+| Dağıtım | Worker derlemesi, D1 `0003_admin.sql` geçişi, JavaScript sözdizimi ve Git whitespace kontrolü geçti. |
+| Çalışan bağımlılıklar | `npm audit --omit=dev`: bilinen güvenlik açığı sayısı 0. |
+
+## Komutlar
+
+```sh
+npm test
+node scripts/check-cloud.mjs https://yks-yolu.yks-yolu.workers.dev
+node scripts/check-admin.mjs https://yks-yolu.yks-yolu.workers.dev
+node scripts/check-browser.cjs https://yks-yolu.yks-yolu.workers.dev
+node scripts/check-admin.mjs https://yks-yolu.yks-yolu.workers.dev --browser-only
+```
+
+YKS/LGS, onay ve PWA kontrolleri mevcut yerel Edge/CDP kontrol yardımcılarıyla ayrıca çalıştırıldı. Canlı kontroller rastgele deneme hesapları üzerinde yapıldı; gerçek öğrencilerin kayıtları değiştirilmedi. Test hesapları ve bunların yönetici işlem geçmişi temizlendi. Mevcut veritabanında yalnızca kullanıcının açıkça belirttiği hesabına kalıcı yönetici yetkisi verildi.
+
+## İşletim sınırları
+
+Yerel Windows Workerd motoru bu ortamda başlatılamadığı için sunucu doğrulaması gerçek Cloudflare üzerinde yapıldı. Yerel birim/SQLite ve statik tarayıcı kontrolleri ayrıca geçti. Yönetici paneli çevrimiçi çalışır; yönetici ekranı 15 saniyede bir güncellenir. Kullanıcının kendi cihazları arasındaki eşitleme WebSocket ile anlıktır. E-posta gönderme servisi ve doğrulama yoktur; parola kurtarma kodla yapılır. Cloudflare ücretsiz kullanım kotaları ve mevcut 25 MB/hesap, 400 KB/görsel sınırları devam eder.

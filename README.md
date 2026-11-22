@@ -10,6 +10,7 @@ YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil 
 - Görsel ve çözüm notu eklenebilen yanlış defteri.
 - Pomodoro sayacı ve öğrenci paneli.
 - Her gün yenilenen motivasyon sözü ve altı renk teması.
+- Veritabanından yetkilendirilen yönetici paneli: öğrenci takibi, kayıt düzenleme, parola yenileme, hesap dondurma ve işlem geçmişi.
 
 ## Kullanım
 
@@ -26,6 +27,8 @@ Her cihazın ayrı HTTPOnly/Secure/SameSite oturum çerezi bulunur. Parolalar sc
 Cloudflare ücretsiz kotaları geçerlidir. Uygulama hesap başına 25 MB ve görsel başına 400 KB sınırı uygular. Kota veya bağlantı hatalarında bekleyen kayıtlar silinmez.
 
 ## GitHub Pages
+
+Yönetici kullanımı ve yetkilendirme ayrıntıları için [yönetici rehberine](ADMIN.md) bakın.
 
 Bu depo statik uygulama dosyalarını ve Cloudflare Worker sunucusunu içerir. GitHub Pages yayın kaynağı `main` dalının kök klasörüdür (`/`); burası eski yerel sürüm ve aktarım köprüsüdür. Hesap istekleri ana Cloudflare adresinde aynı kaynak üzerinden çalışır.
 

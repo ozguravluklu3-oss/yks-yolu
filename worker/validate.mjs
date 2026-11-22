@@ -1,4 +1,5 @@
 import '../sync-core.js';
+import '../core.js';
 const S=globalThis.YKSSync;
 const allowed={topics:['id','exam','title','subject','status'],tasks:['id','exam','title','subject','date','minutes','done','auto'],exams:['id','exam','title','type','date','correct','wrong','blank','sections'],questions:['id','exam','subject','date','correct','wrong','blank'],notes:['id','exam','title','subject','question','solution','review','image','done'],sessions:['id','exam','date','minutes'],profile:['name','exam','tracks'],appearance:['theme'],timer:['focus','break','mode','remaining','end','running','exam'],catalogs:['lgs']};
 function safe(value,depth=0){if(depth>8)throw Error('Kayıt çok karmaşık.');if(value&&typeof value==='object'){for(const [k,v] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Geçersiz alan.');safe(v,depth+1);}}else if(typeof value==='number'&&!Number.isFinite(value))throw Error('Geçersiz sayı.');}
@@ -6,6 +7,18 @@ export function validateDocument(c,id,value){
  if(value===null){if(S.singles.includes(c))throw Error('Ayarlar silinemez.');return;}
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed[c].includes(k)))throw Error('Geçersiz kayıt alanı.');
  safe(value);if(S.arrays.includes(c)&&value.id!==id)throw Error('Kayıt kimliği uyuşmuyor.');
+ const strings={topics:['title','subject'],tasks:['title','subject','date'],exams:['title','type','date'],questions:['subject','date'],notes:['title','subject','question','review'],sessions:['date']}[c]||[];
+ for(const k of strings)if(typeof value[k]!=='string'||k!=='question'&&!value[k].trim())throw Error('Kayıt alanları eksik veya geçersiz.');
+ if(['tasks','notes'].includes(c)&&typeof value.done!=='boolean')throw Error('Kayıt durumu eksik.');
+ if(['tasks','sessions'].includes(c)&&(!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>600))throw Error('Süre 1–600 dakika olmalı.');
+ if(['questions','exams'].includes(c)){
+  const Y=globalThis.YKS;if(c==='exams'&&!['TYT','AYT','YDT','LGS'].includes(value.type))throw Error('Geçersiz deneme türü.');
+  const total=value.correct+value.wrong+value.blank;Y.validateCounts(value.correct,value.wrong,value.blank,c==='exams'?Y.examRule(value.type).total:total);
+  if(total>100000)throw Error('Soru sayısı çok büyük.');
+  if(c==='exams'&&total!==Y.examRule(value.type).total)throw Error('Deneme toplamı soru sayısına eşit olmalı.');
+  if(c==='questions'&&total<1)throw Error('En az bir soru kaydet.');
+  if(c==='exams'&&value.type==='LGS'){const result=Y.lgsResult(value.sections);if(['correct','wrong','blank'].some(k=>result[k]!==value[k]))throw Error('Ders toplamları deneme sonucuyla uyuşmuyor.');}
+ }
  for(const [k,v] of Object.entries(value)){if(typeof v==='string'&&v.length>(k==='image'?560000:12000))throw Error('Metin veya görsel çok büyük.');}
  if(value.exam&&!['yks','lgs'].includes(value.exam))throw Error('Geçersiz sınav.');
  if(c==='profile'){
