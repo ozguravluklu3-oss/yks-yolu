@@ -20,12 +20,12 @@
 <div id="mobile-header-tools"></div>
 <p class="nav-label">ÇALIŞMA ALANIN</p>
 <nav aria-label="Ana menü">
-<a href="#panel" data-page="panel"><span aria-hidden="true">▦</span> Öğrenci paneli</a>
-<a href="#plan" data-page="plan"><span aria-hidden="true">▤</span> Çalışma planım</a>
-<a href="#konular" data-page="konular"><span aria-hidden="true">▥</span> Konu takibi</a>
-<a href="#takip" data-page="takip"><span aria-hidden="true">▧</span> Soru & denemeler</a>
-<a href="#yanlislar" data-page="yanlislar"><span aria-hidden="true">▣</span> Yanlış defterim</a>
-<a href="#odak" data-page="odak"><span aria-hidden="true">◷</span> Odaklanma</a>
+<a href="#panel" data-page="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg> Öğrenci paneli</a>
+<a href="#plan" data-page="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3M7 18h3"/></svg> Çalışma planım</a>
+<a href="#konular" data-page="konular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16m0-16C9 3 5 3 2 5v15c3-2 7-2 10 1 3-3 7-3 10-1V5c-3-2-7-2-10 0Z"/></svg> Konu takibi</a>
+<a href="#takip" data-page="takip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M9 16v-5m5 5V7m5 9v-8"/></svg> Soru & denemeler</a>
+<a href="#yanlislar" data-page="yanlislar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M2 7h5m-5 5h5m-5 5h5m5-9 5 5m0-5-5 5"/></svg> Yanlış defterim</a>
+<a href="#odak" data-page="odak"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3m7 2 2-2"/></svg> Odaklanma</a>
 </nav>
 <div class="side-bottom"><div class="free-tag">Senin emeğin. Senin yolun.<p>Tüm çalışma araçları ücretsiz.</p></div><a href="#ayarlar" class="settings-link">⚙ Hedefim ve ayarlar</a><small>Verilerin bu tarayıcıda saklanır.<br>Cihazlar arasında eşitlenmez.</small></div>
 </aside>
@@ -43,6 +43,13 @@
 <a href="#odak" data-page="odak" aria-label="Odaklanma sayacına git"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3m7 2 2-2"/></svg><span>Odak</span></a>
 </nav>
 <dialog id="modal"><form id="modal-form"><div class="dialog-top"><h2 id="modal-title"></h2><button type="button" data-action="close" class="icon-button" aria-label="Pencereyi kapat">×</button></div><div id="modal-body"></div><p id="form-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="button ghost" data-action="close">Vazgeç</button><button type="submit" class="button primary">Kaydet</button></div></form></dialog>
+<dialog id="confirm-dialog" class="confirmation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+<form method="dialog">
+<div class="dialog-top"><span class="confirmation-symbol" aria-hidden="true">?</span><button type="submit" value="cancel" class="icon-button" aria-label="Onayı kapat">×</button></div>
+<h2 id="confirm-title"></h2><p id="confirm-description"></p>
+<div class="dialog-actions"><button type="submit" value="cancel" class="button ghost" id="confirm-cancel" autofocus>Vazgeç</button><button type="submit" value="confirm" class="button primary" id="confirm-accept">Onayla</button></div>
+</form>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>YKS Yolu'nu kullanmak için tarayıcınızda JavaScript'i etkinleştirin.</noscript>
 </body></html>

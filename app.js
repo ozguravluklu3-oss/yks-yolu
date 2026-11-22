@@ -1,5 +1,58 @@
 /* YKS Yolu — bağımlılıksız, tarayıcıda çalışan ilk sürüm. */
 'use strict';
+/* Tema uyumlu, klavye erişimli uygulama onayları. */
+(()=>{
+ 'use strict';
+ const dialog=document.querySelector('#confirm-dialog');
+ let pending=null;
+ function ask({title,message,acceptLabel='Onayla',danger=false}){
+  if(pending)return Promise.resolve(false);
+  return new Promise(resolve=>{
+   pending={resolve,focus:document.activeElement};
+   document.querySelector('#confirm-title').textContent=title;
+   document.querySelector('#confirm-description').textContent=message;
+   const accept=document.querySelector('#confirm-accept');
+   accept.textContent=acceptLabel;
+   accept.className='button '+(danger?'danger':'primary');
+   dialog.returnValue='cancel';
+   dialog.showModal();
+   document.querySelector('#confirm-cancel').focus();
+  });
+ }
+ function finish(accepted){
+  if(!pending)return;
+  const current=pending;pending=null;
+  if(current.focus?.isConnected)current.focus.focus({preventScroll:true});
+  current.resolve(accepted);
+ }
+ function close(accepted){
+  if(dialog.open)dialog.close(accepted?'confirm':'cancel');
+  finish(accepted);
+ }
+ function cancel(){close(false);}
+ dialog.querySelector('form').addEventListener('submit',event=>{
+  event.preventDefault();close(event.submitter?.value==='confirm');
+ });
+ dialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const buttons=[...dialog.querySelectorAll('button:not([disabled])')];
+  const first=buttons[0],last=buttons[buttons.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ });
+ dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
+ dialog.addEventListener('click',event=>{
+  if(event.target!==dialog)return;
+  const rect=dialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)cancel();
+ });
+ dialog.addEventListener('close',()=>{
+  if(!dialog.open)finish(dialog.returnValue==='confirm');
+ });
+ window.YKSConfirm={ask,cancel};
+})();
+
+
 const $=s=>document.querySelector(s), Y=YKS, KEY='yks-yolu-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=Y.initial(), storageError=false;
@@ -104,12 +157,29 @@ function updateTimer(){
  if(page==='odak'&&$('#timer-text')){const total=t[t.mode]*60;$('#timer-text').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('#timer-label').textContent=t.mode==='focus'?'Şimdi sadece çalışmana odaklan.':'Bir nefes al, kendine zaman ayır.';$('#timer-start').textContent=t.running?'Duraklat':'Başlat';$('#timer-ring').style.setProperty('--progress',Math.min(100,Math.max(0,(1-left/total)*100))+'%');}
  if(t.running&&left===0){const focus=t.mode==='focus';if(mutate(()=>{if(focus)state.sessions.push({id:'focus-'+t.end,date:Y.day(new Date(t.end)),minutes:t.focus});state.timer.running=false;state.timer.end=null;state.timer.remaining=t[t.mode]*60;})){render();toast(focus?'Odak oturumun tamamlandı ve kaydedildi. Mola verebilirsin.':'Molan bitti. Hazır olduğunda yeni oturuma başla.');}}
 }
-function timerAction(action,value){
- const t=state.timer;if(action==='timer-toggle'){mutate(()=>{if(t.running){t.remaining=Y.timerLeft(t);t.running=false;t.end=null;}else{t.end=Date.now()+t.remaining*1000;t.running=true;}});}
- else{if((t.running||t.remaining!==t[t.mode]*60)&&!confirm('Bu oturumu sıfırlamak istiyor musun? Tamamlanmamış süre kaydedilmez.'))return;mutate(()=>{if(action==='timer-mode')t.mode=value;t.running=false;t.end=null;t.remaining=t[t.mode]*60;});}
+async function timerAction(action,value){
+ if(action==='timer-mode'&&!['focus','break'].includes(value))return;
+ const timer=state.timer;
+ if(action!=='timer-toggle'&&(timer.running||timer.remaining!==timer[timer.mode]*60)){
+  const changingMode=action==='timer-mode';
+  const title=changingMode?(value==='break'?'Molaya geçilsin mi?':'Çalışmaya dönülsün mü?'):'Oturum sıfırlansın mı?';
+  const acceptLabel=changingMode?(value==='break'?'Molaya geç':'Çalışmaya dön'):'Sıfırla';
+  if(!await YKSConfirm.ask({title,message:'Mevcut oturum sonlandırılacak. Tamamlanmamış süre çalışma kaydına eklenmez.',acceptLabel}))return;
+ }
+ mutate(()=>{
+  const t=state.timer;
+  if(action==='timer-toggle'){
+   if(t.running){t.remaining=Y.timerLeft(t);t.running=false;t.end=null;}
+   else{t.end=Date.now()+t.remaining*1000;t.running=true;}
+  }else{
+   if(action==='timer-mode')t.mode=value;
+   t.running=false;t.end=null;t.remaining=t[t.mode]*60;
+  }
+ });
  render();
 }
-document.addEventListener('click',e=>{
+
+document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  if(['task','topic','exam','question','note'].includes(a)){showModal(a);return;}
  if(a==='close')return closeModal();
@@ -126,14 +196,26 @@ document.addEventListener('click',e=>{
  }
  if(a==='settings'){location.hash='ayarlar';return;}
  if(a==='go-plan'){location.hash='plan';return;}
- if(a==='generate'){try{const tasks=Y.plan(state);if(state.tasks.some(t=>t.auto&&!t.done&&t.date>=Y.day())&&!confirm('Tamamlanmamış otomatik görevler yeni planla değiştirilecek. Devam edilsin mi?'))return;if(mutate(()=>state.tasks=tasks)){render();toast('7 günlük planın hazır.');}}catch(err){toast(err.message);}return;}
+ if(a==='generate'){
+  try{
+   if(state.tasks.some(t=>t.auto&&!t.done&&t.date>=Y.day())&&!await YKSConfirm.ask({title:'Çalışma planı yenilensin mi?',message:'Tamamlanmamış otomatik görevler yeni planla değiştirilecek. Elle eklediğin ve tamamladığın görevler korunur.',acceptLabel:'Planı yenile'}))return;
+   const tasks=Y.plan(state);
+   if(mutate(()=>state.tasks=tasks)){render();toast('7 günlük planın hazır.');}
+  }catch(err){toast(err.message);}return;
+ }
  if(a==='plan-day'){planDate=b.dataset.date;render();return;}
  if(a==='topic-exam'){openSubject='';topicExam=b.dataset.value;render();return;}
  if(a==='exam-filter'){examFilter=b.dataset.value;render();return;}
  if(a==='note-filter'){noteFilter=b.dataset.value;render();return;}
  if(a==='review-note'){mutate(()=>{const n=state.notes.find(n=>n.id===id);n.done=!n.done;});render();return;}
- if(a.startsWith('delete-')){const collection={task:'tasks',topic:'topics',exam:'exams',question:'questions',note:'notes'}[a.slice(7)];if(collection&&confirm('Bu kaydı silmek istiyor musun?')){if(mutate(()=>state[collection]=state[collection].filter(x=>x.id!==id))){render();toast('Kayıt silindi.');}}return;}
- if(a.startsWith('timer-')){timerAction(a,b.dataset.value);return;}
+ if(a.startsWith('delete-')){
+  const types={task:['tasks','Görev','Görevi sil'],topic:['topics','Konu','Konuyu sil'],exam:['exams','Deneme','Denemeyi sil'],question:['questions','Soru kaydı','Kaydı sil'],note:['notes','Soru','Soruyu sil']};
+  const type=types[a.slice(7)];if(!type)return;
+  const [collection,label,acceptLabel]=type,record=state[collection].find(x=>x.id===id);if(!record)return;
+  if(!await YKSConfirm.ask({title:label+' silinsin mi?',message:'“'+(record.title||record.subject||'Bu kayıt')+'” kalıcı olarak silinecek.',acceptLabel,danger:true}))return;
+  if(mutate(()=>state[collection]=state[collection].filter(x=>x.id!==id))){render();toast('Kayıt silindi.');}return;
+ }
+ if(a.startsWith('timer-')){await timerAction(a,b.dataset.value);return;}
  if(a==='export'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='yks-yolu-yedek-'+Y.day()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Veri yedeğin indiriliyor.');}
 });
 document.addEventListener('toggle',e=>{
@@ -171,7 +253,7 @@ document.querySelector('.mobile-nav').addEventListener('click',e=>{
   e.preventDefault();$('#content').focus({preventScroll:true});window.scrollTo(0,0);
  }
 });
-window.addEventListener('hashchange',()=>{render();$('#content').focus({preventScroll:true});window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{YKSConfirm.cancel();render();$('#content').focus({preventScroll:true});window.scrollTo(0,0);});
 window.addEventListener('pageshow',()=>{updateTimer();updateDailyMotivation();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTimer();updateDailyMotivation();}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const updated=JSON.parse(e.newValue);if(updated.version===1){state=updated;applyTheme();if(!$('#modal').open&&page!=='ayarlar')render();}}catch(err){toast('Diğer sekmedeki kayıt okunamadı.');}}});

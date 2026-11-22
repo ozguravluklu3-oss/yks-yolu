@@ -89,6 +89,14 @@ td strong{color:var(--primary-text)}
 /* Telefonda her bölüm tek dokunuş uzaklıkta. */
 .mobile-nav{display:none}
 .brand-copy{min-width:0}
+.sidebar nav a>svg{display:block;flex-shrink:0;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.confirmation-dialog{width:min(460px,calc(100% - 32px));padding:26px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.confirmation-dialog .dialog-top{margin-bottom:14px}
+.confirmation-dialog h2{font-size:22px;line-height:1.4}
+.confirmation-dialog #confirm-description{margin:12px 0 0;font-size:16px;line-height:1.75;color:var(--muted);overflow-wrap:anywhere}
+.confirmation-symbol{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary-text);font-size:25px;font-weight:650}
+.confirmation-dialog .dialog-actions{margin-top:25px;flex-wrap:wrap}
+.confirmation-dialog .button{min-height:44px}
 .pwa-update{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 8px 35px #0003;font-size:14px}
 .pwa-update[hidden]{display:none}
 #pwa-settings [hidden]{display:none}
