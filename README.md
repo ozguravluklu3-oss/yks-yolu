@@ -22,3 +22,20 @@ Kayıtlar tarayıcıdaki `localStorage` alanında saklanır. Cihazlar ve farklı
 Bu depo bağımlılık gerektirmeyen statik HTML, CSS ve JavaScript dosyaları içerir. GitHub Pages yayın kaynağı `main` dalının kök klasörüdür (`/`). `.nojekyll` dosyası sayesinde ek bir derleme adımı gerekmez.
 
 Site güncellemeleri `main` dalına gönderildiğinde GitHub Pages yeniden yayımlar. Alan ve tema seçimleri uygulamanın Ayarlar bölümündedir.
+
+## Telefona veya bilgisayara yükleme
+
+Uygulamayı HTTPS web adresinden açın ve Ayarlar'daki kurulum bölümünü kullanın. Destekleyen tarayıcılarda doğrudan yükleme düğmesi gösterilir. iPhone ve iPad'de Safari'nin Paylaş menüsündeki **Ana Ekrana Ekle** seçeneği de kullanılabilir.
+
+İlk çevrimiçi açılışta uygulama dosyaları hazırlanır; ardından sayfalar internet bağlantısı olmadan açılabilir. Çalışma kayıtları aynı tarayıcıdaki yerel depolamada kalır. PWA kurulumu hesap veya cihazlar arası eşitleme eklemez.
+
+Yeni bir uygulama paketi hazır olduğunda **Güncelle** ve **Sonra** seçenekleri gösterilir. Kullanıcı güncellemeyi seçtiğinde sayfa yenilenir; kaydedilmiş çalışma verileri korunur.
+
+### PWA dosyaları
+
+- `manifest.webmanifest`: GitHub Pages `/yks-yolu/` kapsamı, kurulum görünümü ve simgeler.
+- `sw.js`: uygulama dosyalarının çevrimdışı önbelleği. Yalnızca bu uygulamanın eski önbelleklerini temizler; çalışma kayıtlarına dokunmaz.
+- `pwa.js`: kurulum ve güncelleme arayüzü.
+- `icons/`: mevcut SVG logodan üretilen PNG simgeler.
+
+Çevrimdışı uygulama paketini değiştiren yeni sürümlerde `sw.js` içindeki `RELEASE` değerini artırın. PWA özellikleri HTTPS veya localhost üzerinden çalışır; `index.html` dosyasını doğrudan açmak yalnızca temel web uygulamasını çalıştırır.

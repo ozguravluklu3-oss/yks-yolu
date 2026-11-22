@@ -89,6 +89,11 @@ td strong{color:var(--primary-text)}
 /* Telefonda her bölüm tek dokunuş uzaklıkta. */
 .mobile-nav{display:none}
 .brand-copy{min-width:0}
+.pwa-update{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 8px 35px #0003;font-size:14px}
+.pwa-update[hidden]{display:none}
+#pwa-settings [hidden]{display:none}
+#pwa-install-guide{margin-top:18px}
+@media(max-width:760px){.pwa-update{right:16px;left:16px;bottom:calc(94px + env(safe-area-inset-bottom,0px));gap:8px;flex-wrap:wrap}.pwa-update>span{flex:1}}
 .daily-motivation{margin:24px 0 0;padding:28px 32px;border-color:var(--border);background:var(--surface)}
 .motivation-label{display:flex;align-items:center;gap:10px;color:var(--primary-text)}
 .motivation-label h2{font-size:17px}
@@ -140,3 +145,4 @@ td strong{color:var(--primary-text)}
  .mobile-nav a:not(.active):hover{background:transparent}
  #toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 }
+@media(display-mode:standalone) and (max-width:760px){.sidebar{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
