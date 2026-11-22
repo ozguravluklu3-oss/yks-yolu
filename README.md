@@ -2,6 +2,8 @@
 
 YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil uyumlu bir web uygulaması.
 
+Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri koruma rehberi: [AGENTS.md](AGENTS.md).
+
 [Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)
 
 - YKS veya LGS hedefine ve günlük süreye göre çalışma planı.
