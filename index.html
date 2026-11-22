@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#242753"><meta name="description" content="YKS Yolu: ücretsiz çalışma planı, TYT–AYT konu ve deneme takibi, yanlış defteri ve odaklanma sayacı.">
+<title>YKS Yolu · Hedefine her gün bir adım</title>
+<script src="appearance-init.js"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="themes.css">
+<script src="core.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+<a class="brand" href="#panel"><span class="brandmark">y<span>↗</span></span><span class="brand-copy">YKS Yolu<small class="brand-tagline">Hedefine her gün bir adım.</small><small id="mobile-location"></small></span></a>
+<div id="mobile-header-tools"></div>
+<p class="nav-label">ÇALIŞMA ALANIN</p>
+<nav aria-label="Ana menü">
+<a href="#panel" data-page="panel"><span aria-hidden="true">▦</span> Öğrenci paneli</a>
+<a href="#plan" data-page="plan"><span aria-hidden="true">▤</span> Çalışma planım</a>
+<a href="#konular" data-page="konular"><span aria-hidden="true">▥</span> Konu takibi</a>
+<a href="#takip" data-page="takip"><span aria-hidden="true">▧</span> Soru & denemeler</a>
+<a href="#yanlislar" data-page="yanlislar"><span aria-hidden="true">▣</span> Yanlış defterim</a>
+<a href="#odak" data-page="odak"><span aria-hidden="true">◷</span> Odaklanma</a>
+</nav>
+<div class="side-bottom"><div class="free-tag">Senin emeğin. Senin yolun.<p>Tüm çalışma araçları ücretsiz.</p></div><a href="#ayarlar" class="settings-link">⚙ Hedefim ve ayarlar</a><small>Verilerin bu tarayıcıda saklanır.<br>Cihazlar arasında eşitlenmez.</small></div>
+</aside>
+<main id="main">
+<header class="topbar"><span id="breadcrumb">Çalışma alanım / Öğrenci paneli</span><div class="topbar-tools"><button class="appearance-button" data-action="appearance" aria-label="Arayüz rengini seç" title="Arayüz rengini seç"><span aria-hidden="true">◐</span><span class="appearance-label">Görünüm</span></button><span class="pill">Ücretsiz</span><button class="avatar" data-action="settings" aria-label="Hedef ve profil ayarlarını aç">Ö</button></div></header>
+<div id="content" tabindex="-1"></div>
+<footer>YKS Yolu <span>Bir günde değil, her gün.</span></footer>
+</main>
+<nav class="mobile-nav" aria-label="Mobil bölüm menüsü">
+<a href="#panel" data-page="panel" aria-label="Öğrenci paneline git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Panel</span></a>
+<a href="#plan" data-page="plan" aria-label="Çalışma planına git"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3M7 18h3"/></svg><span>Plan</span></a>
+<a href="#konular" data-page="konular" aria-label="Konu takibine git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16m0-16C9 3 5 3 2 5v15c3-2 7-2 10 1 3-3 7-3 10-1V5c-3-2-7-2-10 0Z"/></svg><span>Konu</span></a>
+<a href="#takip" data-page="takip" aria-label="Soru ve deneme takibine git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M9 16v-5m5 5V7m5 9v-8"/></svg><span>Takip</span></a>
+<a href="#yanlislar" data-page="yanlislar" aria-label="Yanlış defterine git"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M2 7h5m-5 5h5m-5 5h5m5-9 5 5m0-5-5 5"/></svg><span>Yanlış</span></a>
+<a href="#odak" data-page="odak" aria-label="Odaklanma sayacına git"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3m7 2 2-2"/></svg><span>Odak</span></a>
+</nav>
+<dialog id="modal"><form id="modal-form"><div class="dialog-top"><h2 id="modal-title"></h2><button type="button" data-action="close" class="icon-button" aria-label="Pencereyi kapat">×</button></div><div id="modal-body"></div><p id="form-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="button ghost" data-action="close">Vazgeç</button><button type="submit" class="button primary">Kaydet</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>YKS Yolu'nu kullanmak için tarayıcınızda JavaScript'i etkinleştirin.</noscript>
+</body></html>
