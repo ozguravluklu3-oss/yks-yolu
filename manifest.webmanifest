@@ -2,7 +2,7 @@
   "id": "/yks-yolu/",
   "name": "YKS Yolu",
   "short_name": "YKS Yolu",
-  "description": "Çalışma planın, konu takibin ve odaklanma araçların her zaman yanında.",
+  "description": "YKS ve LGS için çalışma planın, konu takibin ve odaklanma araçların her zaman yanında.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./#panel",

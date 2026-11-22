@@ -89,6 +89,18 @@ td strong{color:var(--primary-text)}
 /* Telefonda her bölüm tek dokunuş uzaklıkta. */
 .mobile-nav{display:none}
 .brand-copy{min-width:0}
+#modal{background:var(--surface)}
+.study-context{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-9px 0 23px}
+.profile-grid[data-exam="lgs"]{grid-template-columns:1fr}
+.lgs-test-input{min-width:0;margin:16px 0 0;padding:4px 14px 16px;border:1px solid var(--border);border-radius:9px}
+.lgs-test-input legend{padding:0 7px;color:var(--primary-text);font-size:14px;font-weight:600}
+.lgs-test-input input{min-height:44px}
+.lgs-exam-detail{margin-top:8px;min-width:205px}
+.lgs-exam-detail summary{color:var(--primary-text);cursor:pointer;font-size:13px}
+.lgs-exam-detail dl{margin:10px 0;font-size:12px}
+.lgs-exam-detail dl>div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--border)}
+.lgs-exam-detail dt{color:var(--muted)}
+.lgs-exam-detail dd{margin:0;white-space:nowrap;font-weight:600;color:var(--primary-text)}
 .sidebar nav a>svg{display:block;flex-shrink:0;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .confirmation-dialog{width:min(460px,calc(100% - 32px));padding:26px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .confirmation-dialog .dialog-top{margin-bottom:14px}
