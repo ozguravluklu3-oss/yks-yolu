@@ -1,7 +1,7 @@
 'use strict';
 
 // Yeni uygulama sürümlerinde bu değeri değiştirerek çevrimdışı paketi yenileyin.
-const RELEASE='v6';
+const RELEASE='v7';
 const ROOT=self.registration.scope;
 const CACHE_PREFIX='yks-yolu:'+new URL(ROOT).pathname+':';
 const CACHE_NAME=CACHE_PREFIX+RELEASE;

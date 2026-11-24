@@ -26,17 +26,18 @@ function authForm(kind='signin'){
  show(signup?'Hesap oluştur':recover?'Hesabını kurtar':'Tekrar hoş geldin','<form data-account-form="'+kind+'">'+(signup?field('name','Adın','text','maxlength="40" autocomplete="given-name"'):'')+field('email','E-posta adresin','email','autocomplete="email" maxlength="254"')+(recover?field('code','Kurtarma kodun','text','autocomplete="off"'):'')+field('password',recover?'Yeni parolan':'Parolan','password','minlength="12" maxlength="128" autocomplete="'+(signup||recover?'new-password':'current-password')+'"')+(signup?'<p class="form-hint">En az 12 karakter kullan. E-posta doğrulama mesajı gönderilmez; parolanı sıfırlamak için kurtarma kodun gerekir.</p><label class="cloud-check"><input type="checkbox" name="import" checked> Bu cihazdaki hesapsız çalışmalarımı hesabıma aktar.</label>':'')+'<button class="button primary" type="submit">'+(signup?'Hesabımı oluştur':recover?'Parolamı yenile':'Giriş yap')+'</button></form><div class="cloud-actions">'+(signup||recover?'<button class="button ghost" data-cloud="signin">Girişe dön</button>':'<button class="button ghost" data-cloud="signup">Hesap oluştur</button><button class="button ghost" data-cloud="recover">Parolamı unuttum</button>')+'</div>');
 }
 function showCode(code){show('Kurtarma kodunu sakla','<p>Parolanı unutursan hesabına bu kodla dönebilirsin. Yeni kod oluşturduğunda önceki kod geçersiz olur.</p><textarea id="recovery-code" readonly aria-label="Kurtarma kodu">'+escape(code)+'</textarea><div class="cloud-actions"><button class="button primary" data-cloud="download-code">Kodu indir</button><button class="button" data-cloud="close">Sakladım</button></div>');}
-async function pull(full=false){
- if(pulling){await pulling;if(full)return pull(true);return;}
+async function pull(full=false,minimumRevision=0){
  const current=generation;
+ if(pulling){await pulling;if(current!==generation)return;if(full||revision<minimumRevision)return pull(full,minimumRevision);return;}
  pulling=(async()=>{const data=await api('state'+(!full&&docs?'?since='+revision:''));if(current!==generation)return;if(data.state){base=data.state;docs=S.documents(data.state);}else for(const r of data.records)docs.set(S.key(r.collection,r.id),r.value);revision=data.revision;await cache();if(current===generation)publish();})();
  try{await pulling;}finally{pulling=null;}
+ if(current===generation&&revision<minimumRevision)throw Object.assign(Error('Güncel kayıtlar henüz alınamadı. Eşitleme yeniden denenecek.'),{status:503});
 }
 function connect(){
  if(!user||stopped||socket||!navigator.onLine)return;
- const ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live?owner='+encodeURIComponent(user.id));socket=ws;
- ws.onopen=()=>{offlineAccount=false;status(pending.length?'Değişiklikler eşitleniyor…':'Tüm cihazların güncel.');flush();};
- ws.onmessage=e=>{if(e.data==='pong')return;try{const event=JSON.parse(e.data);if(event.type==='changed')pull().then(()=>{if(!pending.length)status('Tüm cihazların güncel.');}).catch(handleNetwork);}catch{}};
+ const owner=user.id,ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live?owner='+encodeURIComponent(owner));socket=ws;
+ ws.onopen=()=>{if(socket!==ws||user?.id!==owner){ws.close();return;}offlineAccount=false;status(pending.length?'Değişiklikler eşitleniyor…':'Tüm cihazların güncel.');flush();};
+ ws.onmessage=e=>{if(socket!==ws||user?.id!==owner||e.data==='pong')return;try{const event=JSON.parse(e.data);if(event.type==='changed'&&Number.isSafeInteger(event.revision)&&event.revision>=0)pull(false,event.revision).then(()=>{if(!pending.length)status('Tüm cihazların güncel.');}).catch(handleNetwork);}catch{}};
  ws.onclose=e=>{if(socket!==ws)return;socket=null;if(e.code===4001){authNeeded=true;window.YKSAdmin?.reset();window.dispatchEvent(new Event('yks-identity'));status('Oturumun kapatıldı. Yeniden giriş yap.');stopped=true;authForm();return;}if(!stopped){status('Bağlantı bekleniyor. Kayıtların bu cihazda korunuyor.');schedule();}};
  ws.onerror=()=>ws.close();
 }
@@ -56,7 +57,7 @@ async function flush(){
  if(working||!user||!ready||stopped)return;working=true;let failed=false;const current=generation;
  try{
   for(const op of pending){if(!op.durable)await storage('outbox','put',{...op,durable:true});op.durable=true;}
-  while(pending.length&&!stopped&&current===generation){const op=pending[0];if(op.userId!==user.id)throw Error('Kayıt farklı bir hesaba ait.');status('Değişiklikler eşitleniyor…');try{await api('sync',{id:op.id,owner:op.userId,changes:op.changes});if(current!==generation)return;await pull();await storage('outbox','delete',op.id);if(current!==generation)return;pending.splice(pending.indexOf(op),1);publish();}catch(e){if(current!==generation)return;if(e.status===409){if(!await resolveConflict(op))break;continue;}throw e;}}
+  while(pending.length&&!stopped&&current===generation){const op=pending[0];if(op.userId!==user.id)throw Error('Kayıt farklı bir hesaba ait.');status('Değişiklikler eşitleniyor…');try{const acknowledged=await api('sync',{id:op.id,owner:op.userId,changes:op.changes});if(current!==generation)return;await pull(false,acknowledged.revision);await storage('outbox','delete',op.id);if(current!==generation)return;pending.splice(pending.indexOf(op),1);publish();}catch(e){if(current!==generation)return;if(e.status===409){if(!await resolveConflict(op))break;continue;}throw e;}}
   if(current!==generation||stopped)return;
   await pull();offlineAccount=false;status(pending.length?'Değişiklikler eşitleniyor…':'Tüm cihazların güncel.');connect();
  }catch(e){failed=true;handleNetwork(e);}finally{working=false;if(pending.length&&!stopped){if(failed)schedule();else setTimeout(flush,0);}}
