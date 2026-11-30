@@ -1,5 +1,5 @@
 import {mkdir,copyFile,cp,stat} from 'node:fs/promises';
-const files=['index.html','style.css','themes.css','core.js','app.js','appearance-init.js','pwa.js','sw.js','manifest.webmanifest','icon.svg','cloud-config.js','sync-core.js','cloud.js','admin.js'];
+const files=['index.html','style.css','themes.css','core.js','app.js','appearance-init.js','pwa.js','sw.js','manifest.webmanifest','icon.svg','cloud-config.js','sync-core.js','cloud.js','photo-upload.js','admin.js'];
 const output=new URL('../public/yks-yolu/',import.meta.url);
 await Promise.all(files.map(async file=>{
  const source=new URL('../'+file,import.meta.url),info=await stat(source);

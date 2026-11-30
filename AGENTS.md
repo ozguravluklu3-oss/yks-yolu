@@ -30,6 +30,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 | `sync-core.js` | Sunucu ve tarayıcının paylaştığı belge dönüşümü, alan bazlı fark ve çakışma işlemleri. |
 | `cloud.js` | Hesap arayüzü, IndexedDB kopyası/kuyruğu, bağlantı ve eski site aktarımı. |
 | `admin.js` | Öğrenci yönetimi; incelenen öğrenci verileri yalnızca ekran belleğinde tutulur. |
+| `photo-upload.js` | Ortak galeri seçimi, yerel görsel hazırlama, önizleme ve 400 KB kayıt sınırına uyarlama. |
 | `style.css`, `themes.css`, `appearance-init.js` | Duyarlı düzen, altı tema ve ilk tema uygulaması. |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/` | Kurulum, kullanıcı seçimiyle güncelleme ve uygulama dosyalarının çevrimdışı paketi. |
 | `worker/index.mjs` | API yönlendirme, kaynak/istek kontrolü ve güvenlik başlıkları. |
@@ -56,6 +57,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 - Parola yenileme/dondurma oturum iptalini ve mevcut kurtarma kodu davranışını korumalı. E-posta servisi kurulmadığı için e-posta gönderilmiş gibi mesaj verme.
 - Tüm onaylar uygulamanın kendi pencereleriyle yapılır. `window.confirm`, `prompt` veya `alert` ekleme. Mobil/masaüstü ortak ikonları, klavye erişimini ve mevcut temaları koru.
 - Görsel başına 400 KB ve hesap başına 25 MB sınırlarını koru; kota/bağlantı hatasında bekleyen işlemleri sessizce silme.
+- Fotoğraf seçimi öğrenci ve yönetici formlarında `photo-upload.js` üzerinden yapılır. Büyük galeri fotoğraflarını doğrudan reddetme veya ham dosyayı kuyruğa yazma; önce cihazda hazırla. Dosya seçiminde kamerayı zorlayan `capture` ekleme. Hazırlama sürerken form kapatılmışsa eski gönderimi yeni forma kaydetme.
 - Service Worker yalnızca uygulama dosyalarını önbelleğe alır. `/api/` yanıtlarını veya oturum bilgilerini önbelleğe alma. Uygulama paketini değiştirdiğinde `sw.js` içindeki `RELEASE` değerini artır; yeni dosyaları gerekli yapı/önbellek listelerine ekle.
 
 ## Mevcut kurulumda geliştirme

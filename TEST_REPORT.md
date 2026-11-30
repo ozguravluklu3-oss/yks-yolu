@@ -1,5 +1,7 @@
 # Son kontrol — 22 Kasım 2026
 
+30 Kasım 2026 tarihli galeri fotoğrafı düzeltmesi ve 29 test sonucu için [galeri raporuna](GALLERY_2026-11-30.md) bakın.
+
 24 Kasım 2026 tarihli eşitleme düzeltmesi, yeni 26 test sonucu ve yerel boş stil dosyası bulgusu için [hata araştırması raporuna](INVESTIGATION_2026-11-24.md) bakın. Aşağıdaki bölüm önceki sürümün tarihsel kontrol kaydıdır.
 
 Yayın: https://yks-yolu.yks-yolu.workers.dev/yks-yolu/

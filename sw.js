@@ -1,13 +1,13 @@
 'use strict';
 
 // Yeni uygulama sürümlerinde bu değeri değiştirerek çevrimdışı paketi yenileyin.
-const RELEASE='v7';
+const RELEASE='v8';
 const ROOT=self.registration.scope;
 const CACHE_PREFIX='yks-yolu:'+new URL(ROOT).pathname+':';
 const CACHE_NAME=CACHE_PREFIX+RELEASE;
 const SHELL=[
  'index.html','style.css','themes.css','core.js','app.js','appearance-init.js',
- 'pwa.js','cloud-config.js','sync-core.js','cloud.js','admin.js','manifest.webmanifest','icon.svg','icons/icon-192.png',
+ 'pwa.js','cloud-config.js','sync-core.js','cloud.js','photo-upload.js','admin.js','manifest.webmanifest','icon.svg','icons/icon-192.png',
  'icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'
 ];
 const ASSET_URLS=new Set(SHELL.map(file=>new URL(file,ROOT).href));

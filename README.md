@@ -28,6 +28,8 @@ Her cihazın ayrı HTTPOnly/Secure/SameSite oturum çerezi bulunur. Parolalar sc
 
 Cloudflare ücretsiz kotaları geçerlidir. Uygulama hesap başına 25 MB ve görsel başına 400 KB sınırı uygular. Kota veya bağlantı hatalarında bekleyen kayıtlar silinmez.
 
+Yanlış defterinde **Soru ekle → Galeriden fotoğraf seç** ile telefonundaki fotoğrafı veya ekran görüntüsünü seçebilirsin. Önizleme hazırlanır; 20 MB'a kadar, tarayıcının açabildiği görseller cihazda küçültülerek kayıt başına 400 KB sınırına uygun hale getirilir. Hazır fotoğrafı kaldırabilir veya değiştirebilirsin. Soru metni yazmadan yalnızca başlık ve fotoğrafla da kayıt oluşturulabilir. Yönetici panelindeki soru görseli alanı aynı hazırlama işlemini kullanır.
+
 ## GitHub Pages
 
 Yönetici kullanımı ve yetkilendirme ayrıntıları için [yönetici rehberine](ADMIN.md) bakın.

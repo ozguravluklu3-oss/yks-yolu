@@ -159,7 +159,8 @@ function refreshProfileFields(exam){
 }
 
 function render(){remoteRenderPending=false;applyTheme();if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(topicExam==='LGS')topicExam='TYT';if(examFilter==='LGS')examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage,yonetim:()=>window.YKSAdmin.html()}[page])();window.YKSAdmin?.syncLinks();if(page==='yonetim')window.YKSAdmin.mount();window.YKSPWA?.refresh();if(page==='odak')updateTimer();}
-function showModal(kind){modalKind=kind;modalExam=state.profile.exam;lastFocus=document.activeElement;$('#form-error').textContent='';$('#modal-form').reset();let body='',title='';
+let modalGeneration=0,modalSaving=false;
+function showModal(kind){modalGeneration++;modalSaving=false;$('#modal-form [type=submit]').disabled=false;modalKind=kind;modalExam=state.profile.exam;lastFocus=document.activeElement;$('#form-error').textContent='';$('#modal-form').reset();let body='',title='';
  if(kind==='task'){title='Bir adım ekle';body=input('title','Görev','text','','required maxlength="120" placeholder="Örn. Paragraf: 30 soru çöz"')+'<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select><div class="form-grid"><div>'+input('date','Tarih','date',page==='plan'?planDate:Y.day(),'required')+'</div><div>'+input('minutes','Süre (dk)','number',45,'required min="5" max="600" step="5"')+'</div></div>';}
  if(kind==='topic'){title='Konu ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions(state.profile.exam==='lgs'?'LGS Türkçe':topicExam==='TYT'?'TYT Türkçe':state.profile.field==='dil'?'YDT İngilizce':['sayisal','ea'].includes(state.profile.field)?'AYT Matematik':'AYT Edebiyat')+'</select>'+input('title','Konu adı','text','','required maxlength="120"');}
  if(kind==='exam'){
@@ -167,10 +168,10 @@ function showModal(kind){modalKind=kind;modalExam=state.profile.exam;lastFocus=d
   body=input('title','Deneme adı','text','','required maxlength="100" placeholder="Örn. Haftalık '+(lgs?'LGS':'TYT')+' denemesi"')+'<div class="form-grid"><div><label for="exam-type">Sınav</label><select name="type" id="exam-type">'+studyTypes().map(t=>'<option '+(examFilter===t?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div>'+input('date','Tarih','date',Y.day(),'required max="'+Y.day()+'"')+'</div></div>'+(lgs?lgsExamInputs()+'<h3 class="subheading">Deneme toplamı</h3>':'')+'<div class="form-grid three"><div>'+input('correct','Doğru','number',0,lgs?'readonly':'required min="0" max="120" step="1"')+'</div><div>'+input('wrong','Yanlış','number',0,lgs?'readonly':'required min="0" max="120" step="1"')+'</div><div>'+input('blank','Boş','number',Y.examRule(examFilter).total,'readonly')+'</div></div><p class="form-hint">'+(lgs?'LGS: 90 soru. Net = doğru − yanlış / 3. Ders toplamları otomatik hesaplanır.':'Tam deneme: TYT 120, AYT / YDT 80 soru. Boş sayısı otomatik hesaplanır.')+'</p><p class="notice">Netin: <strong id="net-preview">0</strong></p>';
  }
  if(kind==='question'){title='Soru çalışması ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select>'+input('date','Tarih','date',Y.day(),'required max="'+Y.day()+'"')+'<div class="form-grid three">'+[['correct','Doğru'],['wrong','Yanlış'],['blank','Boş']].map(([n,l])=>'<div>'+input(n,l,'number',0,'required min="0" max="1000" step="1"')+'</div>').join('')+'</div><p class="form-hint">Buraya deneme dışında çözdüğün soruları ekle.</p>';}
- if(kind==='note'){title='Yanlış defterine ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select>'+input('title','Konu / soru başlığı','text','','required maxlength="100"')+'<label for="question">Soru veya kaynak notu</label><textarea id="question" name="question" maxlength="3000" placeholder="Soruyu yaz veya kaynak ve sayfa numarasını ekle."></textarea>'+input('image','Soru görseli (isteğe bağlı)','file','','accept="image/png,image/jpeg,image/webp"')+'<p class="form-hint">PNG, JPEG veya WebP; en fazla 400 KB. Çok sayıda görsel tarayıcı alanını doldurabilir.</p><label for="solution">Çözüm notun</label><textarea id="solution" name="solution" maxlength="3000" placeholder="Nerede zorlandın, nasıl çözülüyor?"></textarea>'+input('review','Tekrar tarihi','date',Y.shift(Y.day(),3),'required');}
+ if(kind==='note'){title='Yanlış defterine ekle';body='<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select>'+input('title','Konu / soru başlığı','text','','required maxlength="100"')+'<label for="question">Soru veya kaynak notu</label><textarea id="question" name="question" maxlength="3000" placeholder="Soruyu yaz veya kaynak ve sayfa numarasını ekle."></textarea>'+YKSPhoto.html('f-image')+'<label for="solution">Çözüm notun</label><textarea id="solution" name="solution" maxlength="3000" placeholder="Nerede zorlandın, nasıl çözülüyor?"></textarea>'+input('review','Tekrar tarihi','date',Y.shift(Y.day(),3),'required');}
  $('#modal-title').textContent=title;$('#modal-body').innerHTML=body;$('#modal').showModal();
 }
-function closeModal(){$('#modal').close();if(lastFocus?.isConnected)lastFocus.focus();}
+function closeModal(){modalGeneration++;modalSaving=false;$('#modal').close();if(lastFocus?.isConnected)lastFocus.focus();}
 function updateExam(){
  if(modalKind!=='exam'||!$('#modal').open)return;
  const f=$('#modal-form'),type=f.elements.type.value;
@@ -183,7 +184,7 @@ function updateExam(){
 }
 
 async function handleSubmit(e){
- e.preventDefault();const f=e.currentTarget,fd=new FormData(f),get=n=>String(fd.get(n)||'').trim(),num=n=>Number(get(n));
+ e.preventDefault();if(modalSaving)return;modalSaving=true;const generation=modalGeneration,submit=$('#modal-form [type=submit]');submit.disabled=true;const f=e.currentTarget,fd=new FormData(f),get=n=>String(fd.get(n)||'').trim(),num=n=>Number(get(n));
  try{
  let record={id:Y.id(),exam:modalExam},collection='';
  if(modalKind==='task'){record={...record,title:get('title'),subject:get('subject'),date:get('date'),minutes:num('minutes'),done:false,auto:false};if(!record.title)throw Error('Görev adını yaz.');collection='tasks';}
@@ -202,10 +203,11 @@ async function handleSubmit(e){
   if(modalKind==='exam'){if(!get('title'))throw Error('Deneme adını yaz.');record.type=get('type');record.title=get('title');collection='exams';}
   else{record.subject=get('subject');collection='questions';}
  }
- if(modalKind==='note'){if(!get('title'))throw Error('Bir başlık yaz.');let image='';const file=fd.get('image');if(file?.size){if(file.size>400*1024)throw Error('Görsel en fazla 400 KB olabilir.');if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('PNG, JPEG veya WebP görsel seç.');image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Görsel okunamadı.'));reader.readAsDataURL(file);});}if(!get('question')&&!image)throw Error('Bir soru, kaynak notu veya görsel ekle.');record={...record,title:get('title'),subject:get('subject'),question:get('question'),solution:get('solution'),review:get('review'),image,done:false};collection='notes';}
+ if(modalKind==='note'){if(!get('title'))throw Error('Bir başlık yaz.');const image=await YKSPhoto.get(f.elements.image);if(!get('question')&&!image)throw Error('Bir soru, kaynak notu veya görsel ekle.');record={...record,title:get('title'),subject:get('subject'),question:get('question'),solution:get('solution'),review:get('review'),image,done:false};collection='notes';}
+ if(generation!==modalGeneration||!$('#modal').open)return;
  if(!collection)throw Error('Kayıt türü bulunamadı.');
  if(mutate(()=>state[collection].push(record))){closeModal();render();toast('Kaydedildi. Bir adım daha ilerledin.');}
- }catch(err){$('#form-error').textContent=err.message;}
+ }catch(err){if(generation===modalGeneration)$('#form-error').textContent=err.message;}finally{if(generation===modalGeneration){modalSaving=false;submit.disabled=false;}}
 }
 function updateTimer(){
  const t=state.timer,left=Y.timerLeft(t);
@@ -315,6 +317,7 @@ document.addEventListener('submit',async e=>{
 });
 
 $('#modal-form').addEventListener('submit',handleSubmit);
+$('#modal').addEventListener('cancel',()=>{modalGeneration++;modalSaving=false;});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
 document.querySelector('.mobile-nav').addEventListener('click',e=>{
  const link=e.target.closest('a[data-page]');

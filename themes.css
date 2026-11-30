@@ -166,3 +166,5 @@ td strong{color:var(--primary-text)}
  #toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 }
 @media(display-mode:standalone) and (max-width:760px){.sidebar{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+/* The gallery control is shared by student and administrator note forms. */
+.photo-upload{position:relative;margin:18px 0}.photo-label{font-weight:600;margin:0 0 10px}.photo-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.photo-pick{cursor:pointer;display:inline-flex!important;margin:0 8px 8px 0!important;align-items:center}.photo-input:focus-visible+.photo-pick{outline:3px solid var(--primary);outline-offset:3px}.photo-upload [hidden]{display:none!important}.photo-preview{display:block;max-width:100%;max-height:340px;object-fit:contain;border:1px solid var(--border);border-radius:12px;margin-top:12px}.photo-upload[data-state="error"] [role="status"]{color:var(--danger)}.photo-upload[data-state="loading"] .photo-pick{cursor:progress}

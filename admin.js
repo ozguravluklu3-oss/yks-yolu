@@ -119,7 +119,7 @@ function openEditor(collection,id){
  if(collection==='topics')html+='<label for="ad-status">Durum</label><select id="ad-status" name="status">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(record.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select>';
  if(collection==='questions')html+='<div class="form-grid three">'+[['correct','Doğru'],['wrong','Yanlış'],['blank','Boş']].map(([k,l])=>'<div>'+field(k,l,'number',record[k]||0,'required min="0" max="1000" step="1"')+'</div>').join('')+'</div>';
  if(collection==='exams'){const type=record.type||(e==='lgs'?'LGS':'TYT');html+='<label for="ad-type">Deneme türü</label><select id="ad-type" name="type">'+['TYT','AYT','YDT','LGS'].map(t=>'<option '+(type===t?'selected':'')+'>'+t+'</option>').join('')+'</select><div id="admin-exam-counts">'+examCountFields(type,record)+'</div>';}
- if(collection==='notes')html+='<label for="ad-question">Soru veya kaynak notu</label><textarea id="ad-question" name="question" maxlength="3000">'+esc(record.question||'')+'</textarea><label for="ad-solution">Çözüm notu</label><textarea id="ad-solution" name="solution" maxlength="3000">'+esc(record.solution||'')+'</textarea>'+field('review','Tekrar tarihi','date',record.review,'required')+field('image','Yeni soru görseli','file','','accept="image/png,image/jpeg,image/webp"')+'<p class="form-hint">PNG, JPEG veya WebP · En fazla 400 KB.</p>'+(record.image?'<img class="admin-note-image" src="'+esc(record.image)+'" alt="Mevcut soru görseli">'+bool('removeImage','Mevcut görseli kaldır',false):'');
+ if(collection==='notes')html+='<label for="ad-question">Soru veya kaynak notu</label><textarea id="ad-question" name="question" maxlength="3000">'+esc(record.question||'')+'</textarea><label for="ad-solution">Çözüm notu</label><textarea id="ad-solution" name="solution" maxlength="3000">'+esc(record.solution||'')+'</textarea>'+field('review','Tekrar tarihi','date',record.review,'required')+YKSPhoto.html('ad-image')+(record.image?'<img class="admin-note-image" src="'+esc(record.image)+'" alt="Mevcut soru görseli">'+bool('removeImage','Mevcut görseli kaldır',false):'');
  const el=editor();el.innerHTML='<form id="admin-record-form"><div class="dialog-top"><h2 id="admin-edit-title">'+labels[collection]+(source?' · Düzenle':' · Yeni kayıt')+'</h2><button type="button" class="icon-button" data-admin="close-editor" aria-label="Pencereyi kapat">×</button></div>'+html+'<p id="admin-editor-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="button" data-admin="close-editor">Vazgeç</button><button class="button primary" type="submit">Kaydet</button></div></form>';el.showModal();
 }
 async function changeRecords(changes,title){
@@ -196,7 +196,8 @@ document.addEventListener('submit',async event=>{
    }
    if(collection==='notes'){
     record.question=get('question');record.solution=get('solution');record.review=get('review');if(fd.has('removeImage'))record.image='';
-    const file=fd.get('image');if(file?.size){if(file.size>400*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('PNG, JPEG veya WebP görsel seç; en fazla 400 KB olabilir.');record.image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Görsel okunamadı.'));r.readAsDataURL(file);});}
+    const image=await YKSPhoto.get(form.elements.image);if(image)record.image=image;
+    if(editing!==current||selected?.id!==current.studentId)return;
     if(!record.question&&!record.image)throw Error('Bir soru notu veya görsel ekle.');
    }
    // New records only receive fields belonging to their collection.
