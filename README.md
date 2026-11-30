@@ -4,6 +4,8 @@ YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil 
 
 Uygulamanın logosu, açık bir kitaptan ufka uzanan yolu temsil eder. Üst menü, tarayıcı simgesi ve PWA simgeleri aynı tasarımı kullanır; ana kaynak `icon.svg` dosyasıdır.
 
+Son görüntülenen tema cihazda yalnızca renk tercihi olarak saklanır ve hesap verileri yüklenmeden önce uygulanır. Hesap eşitlemesi tamamlanınca güncel hesap teması kullanılır. Android'e önceden kurulmuş uygulamanın ana ekran simgesini Chrome kendi güncelleme takviminde yeniler; bu işlem site tarafından zorlanamaz. Manifest adresi ve uygulama kimliği sabit tutulur.
+
 Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri koruma rehberi: [AGENTS.md](AGENTS.md).
 
 [Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)

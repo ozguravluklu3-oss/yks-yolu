@@ -71,8 +71,12 @@ const themes={
  coffee:{name:'Koyu Kahve',description:'Sıcak ve sakin tonlar',color:'#dba873',background:'#2a1d17'},
  night:{name:'Gece',description:'Koyu görünüm',color:'#b7a7fa',background:'#1b1c2b'}
 };
+let initialThemePending=true;
 function applyTheme(){
- const theme=themes[state.appearance?.theme]?state.appearance.theme:'violet';
+ if(window.YKSCloud?.state.ready)initialThemePending=false;
+ const selected=initialThemePending&&window.YKSAppearance?window.YKSAppearance.theme:state.appearance?.theme;
+ const theme=themes[selected]?selected:'violet';
+ window.YKSAppearance?.apply(theme);
  document.documentElement.dataset.theme=theme;
  document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--hero').trim();
 }
@@ -248,7 +252,7 @@ document.addEventListener('click',async e=>{
  if(a==='theme'){
   const theme=b.dataset.value;if(!themes[theme])return;
   if(mutate(()=>state.appearance={...state.appearance,theme})){
-   applyTheme();document.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===theme;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));button.querySelector('.theme-check').textContent=selected?'Seçili':'Seç';});
+   initialThemePending=false;applyTheme();document.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===theme;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));button.querySelector('.theme-check').textContent=selected?'Seçili':'Seç';});
    toast(themes[theme].name+' teması kaydedildi.');
   }return;
  }
@@ -343,7 +347,7 @@ if(storageError)toast('Önceki kayıtlar okunamadı. Verileri silmeden önce tar
 
 // Remote updates change data immediately; preserve open forms until the user finishes.
 function cloudReceive(next){
- state=next;applyTheme();
+ initialThemePending=false;state=next;applyTheme();
  if(page==='yonetim')return;
  if(!document.querySelector('dialog[open]')&&!profileDirty&&!document.activeElement?.matches('input,select,textarea'))render();else remoteRenderPending=true;
 }
