@@ -43,6 +43,8 @@
  --hero-button:#c7b7ff;--hero-button-text:#251d3e;--timer-text:#d3c6ff;--art:#8d79c2;--art-light:#dfc2ff;
 }
 .primary,.brandmark{color:var(--on-primary)}
+.brandmark{background:transparent;flex-shrink:0}
+.brandmark img{display:block;width:100%;height:100%;border-radius:inherit}
 .hero{color:var(--hero-title)}
 .hero #road stop:first-child{stop-color:var(--art)}
 .hero #road stop:last-child{stop-color:var(--art-light)}

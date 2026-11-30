@@ -2,6 +2,8 @@
 
 YKS ve LGS'ye hazırlanan öğrenciler için çalışma araçları sunan, mobil uyumlu bir web uygulaması.
 
+Uygulamanın logosu, açık bir kitaptan ufka uzanan yolu temsil eder. Üst menü, tarayıcı simgesi ve PWA simgeleri aynı tasarımı kullanır; ana kaynak `icon.svg` dosyasıdır.
+
 Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri koruma rehberi: [AGENTS.md](AGENTS.md).
 
 [Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)
