@@ -18,16 +18,20 @@ try{
  await ok(b.request('auth/sign-in/email',{email,password}));
  let state=(await ok(a.request('state'))).state;
  for(const exam of Y.scholarshipExams){
-  assert.ok(state.topics.some(t=>Y.inField(t.subject,'sayisal',exam)));
+  const topics=state.topics.filter(t=>Y.inField(t.subject,'sayisal',exam));
+  assert.ok(topics.length>=25);assert.ok(topics.every(t=>!['Konu çalışması','Soru çözümü','Yanlışları tekrar et'].includes(t.title)));
   const next=structuredClone(state);next.profile=Y.changeProfile(state.profile,{exam,name:state.profile.name,target:exam,minutes:90});
   await write(a,state,next);state=(await ok(b.request('state'))).state;
   assert.equal(state.profile.exam,exam);assert.equal(state.profile.target,exam);
  }
  const baseline=structuredClone(state),one=structuredClone(state),two=structuredClone(state);
  one.profile.tracks['iokbs-5'].target='Ortaokul hedefi';two.profile.target='Lise hedefi';
+ const firstTopic=one.topics.find(t=>Y.recordExam(t)==='iokbs-5'),secondTopic=two.topics.find(t=>Y.recordExam(t)==='iokbs-11');
+ firstTopic.status=2;secondTopic.status=1;
  await Promise.all([write(a,baseline,one),write(b,baseline,two)]);
  state=(await ok(a.request('state'))).state;
  assert.equal(state.profile.tracks['iokbs-5'].target,'Ortaokul hedefi');assert.equal(state.profile.target,'Lise hedefi');
+ assert.equal(state.topics.find(t=>t.id===firstTopic.id).status,2);assert.equal(state.topics.find(t=>t.id===secondTopic.id).status,1);
  const next=structuredClone(state);next.tasks=Y.plan(next);
  next.exams.push({id:randomUUID(),exam:'iokbs-11',type:'IOKBS',title:'Bursluluk denemesi',date:Y.day(),correct:60,wrong:15,blank:5});
  await write(a,state,next);state=(await ok(b.request('state'))).state;

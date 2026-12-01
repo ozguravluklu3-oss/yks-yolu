@@ -50,3 +50,34 @@ test('backend accepts scholarship profiles and 80-question exams; rejects invali
  assert.throws(()=>validateDocument('exams',record.id,{...record,blank:15}));
  assert.doesNotThrow(()=>validateDocument('catalogs','main',{lgs:true,iokbs:true}));
 });
+test('scholarship courses contain real topics and use new IDs separate from the old generic tasks',()=>{
+ const state=Y.initial(),generic=['Konu çalışması','Soru çözümü','Yanlışları tekrar et'];
+ for(const exam of Y.scholarshipExams){
+  const topics=state.topics.filter(t=>Y.recordExam(t)===exam);
+  assert.ok(topics.length>=25,exam);assert.ok(topics.every(t=>!generic.includes(t.title)&&t.id.includes('-iokbs-topics-')));
+ }
+ assert.equal(new Set(state.topics.map(t=>t.id)).size,state.topics.length);
+ assert.ok(Y.subjects['İOKBS 5. sınıf Matematik'].includes('Çok basamaklı doğal sayılar'));
+ assert.ok(Y.subjects['İOKBS 7. sınıf Matematik'].includes('Rasyonel sayılarla işlemler'));
+ assert.ok(!Y.subjects['İOKBS 8. sınıf Matematik'].includes('Geometrik cisimler'));
+ assert.ok(Y.subjects['İOKBS Hazırlık Matematik'].includes('Geometrik cisimler'));
+ assert.ok(Y.subjects['İOKBS 10. sınıf Fizik'].includes('İş, enerji ve güç'));
+});
+test('existing scholarship progress, custom topics, and deletions survive the topic catalog update',()=>{
+ const old=Y.initial();delete old.catalogs.iokbsTopics;
+ old.topics=old.topics.filter(t=>!Y.isScholarship(Y.recordExam(t)));
+ const subject='İOKBS 5. sınıf Matematik';
+ old.topics.push({id:subject+'-0',subject,title:'Konu çalışması',status:2},{id:subject+'-1',subject,title:'Soru çözümü',status:0},{id:'custom-topic',exam:'iokbs-5',subject,title:'Öğrencinin özel konusu',status:1});
+ const upgraded=Y.upgrade(old);
+ assert.equal(upgraded.topics.find(t=>t.id===subject+'-0').status,2);
+ assert.ok(!upgraded.topics.some(t=>t.id===subject+'-1'));
+ assert.equal(upgraded.topics.find(t=>t.id==='custom-topic').status,1);
+ const newTopic=upgraded.topics.find(t=>t.subject===subject&&t.id.includes('-iokbs-topics-'));
+ newTopic.status=2;const deleted=upgraded.topics.find(t=>t.subject===subject&&t.id!==newTopic.id&&t.id.includes('-iokbs-topics-')).id;
+ upgraded.topics=upgraded.topics.filter(t=>t.id!==deleted);
+ const reopened=Y.upgrade(upgraded);assert.equal(reopened.topics.find(t=>t.id===newTopic.id).status,2);assert.ok(!reopened.topics.some(t=>t.id===deleted));
+ // Simulate D1 overrides on the new default catalog, including an old generic result and a tombstone.
+ const docs=S.documents(Y.initial());docs.set(S.key('topics',subject+'-0'),{id:subject+'-0',subject,title:'Konu çalışması',status:2});
+ docs.set(S.key('topics',newTopic.id),newTopic);docs.set(S.key('topics',deleted),null);
+ const server=S.materialize(docs,Y.initial());assert.equal(server.topics.find(t=>t.id===newTopic.id).status,2);assert.ok(!server.topics.some(t=>t.id===deleted));
+});

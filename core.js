@@ -40,15 +40,80 @@ const isScholarship=exam=>scholarshipExams.includes(exam);
 const gradeLabel=exam=>exam==='iokbs-hazirlik'?'Hazırlık':exam.slice(6)+'. sınıf';
 const scholarshipPrefix=exam=>'İOKBS '+gradeLabel(exam)+' ';
 const examLabel=exam=>isScholarship(exam)?'Bursluluk · '+gradeLabel(exam):exam==='lgs'?'LGS':'YKS';
+// Concise study topics based on the four TTKB 2026 scope documents linked in SCHOLARSHIP.md.
+// Topic indexes below form persistent IDs. Append new entries; never reorder existing entries.
+const scholarshipTopics={
+ '5':{
+  'Türkçe':['Kelime anlamını bağlamdan çıkarma','Deyim ve atasözlerini yorumlama','Metnin konusu ve ana düşüncesi','Metinde açık ve örtülü anlam','Hikâye unsurları ve metin türleri','Görsel ve tablo okuma','Yazım ve noktalama','Oyun, Atatürk, duygular ve gelenekler temaları'],
+  'Matematik':['Çok basamaklı doğal sayılar','Doğal sayılarla işlem problemleri','Kesir, ondalık ve yüzde gösterimleri','Kesirleri karşılaştırma','Doğru, doğru parçası ve ışın','Açıları ölçme ve çizme','Çokgenler ve çember','Dikdörtgenin çevresi ve alanı'],
+  'Fen Bilimleri':['Güneş, Dünya ve Ay','Ay’ın hareketleri ve evreleri','Kuvvet ölçümü ve dinamometre','Kütle, ağırlık ve sürtünme','Hücrenin yapısı ve organizasyon','Destek ve hareket sistemi','Işığın yayılması ve tam gölge','Maddenin tanecikli yapısı','Isı, sıcaklık ve ısı alışverişi'],
+  'Sosyal Bilgiler':['Gruplar, roller ve sorumluluklar','Kültürel farklılıklar ve dayanışma','Yaşadığımız yerin konumu','Doğal ve beşerî çevrede değişim','Afetler ve çevre sorunları','Ortak kültürel miras','Anadolu ve Mezopotamya uygarlıkları','Demokrasi ve etkin vatandaşlık'],
+  'Din Kültürü ve Ahlak Bilgisi':['Allah inancı ve evrendeki düzen','Allah’ın isimleri','Namazın önemi ve kılınışı','Namaza hazırlık ve temizlik','Kur’an’ın iç düzeni','Kur’an’ın temel özellikleri']
+ },
+ '6':{
+  'Türkçe':['Sözcük ve söz gruplarında anlam','Metinde ana düşünce ve yardımcı düşünceler','Metinler arasında karşılaştırma','Metin yapısı ve hikâye unsurları','Görsel, grafik ve tablo yorumlama','Söz sanatları ve anlatım yolları','Yazım kuralları ve noktalama','Dil, bağımsızlık, farklı dünyalar ve iletişim temaları'],
+  'Matematik':['Çarpanlar ve katlar','Bölünebilme ve asal çarpanlar','Ortak kat ve ortak bölen problemleri','Kesirler, ondalık gösterimler ve yüzdeler','Uzunluk ölçme ve birim dönüşümleri','Cebirsel ifadeler ve örüntüler','Paralel doğrular ve açılar','Üçgen ve dörtgenlerin açıları','İstatistiksel araştırma ve veri yorumlama','Deneysel olasılık'],
+  'Fen Bilimleri':['Güneş sistemi ve tutulmalar','Bileşke kuvvet ve kuvvet dengesi','Sürat ve hız','Bitki ve hayvanlarda üreme ve gelişme','İnsanda üreme ve ergenlik','Sinir sistemi ve iç salgı bezleri','Işığın yansıması ve renkler','Maddenin ayırt edici özellikleri'],
+  'Sosyal Bilgiler':['Değişen roller ve toplumsal birliktelik','Millî değerler ve toplumsal sorunlar','Türkiye’nin konumu ve doğal çevresi','Türk dünyası ile ilişkiler','İlk Türk devletleri ve kültürü','İslamiyet’in doğuşu ve Türklerin İslamiyet’i kabulü','Demokratik yönetim ve vatandaşlık'],
+  'Din Kültürü ve Ahlak Bilgisi':['Peygamberlik ve vahiy','İlahî kitaplar','Ramazan ve oruç','Orucun bireysel ve toplumsal katkıları','Güzel ahlak ve davranışlar','Hz. Muhammed’in peygamberlik öncesi hayatı']
+ },
+ '7':{
+  'Türkçe':['Sözcükte ve cümlede anlam','Paragrafın konusu ve ana fikri','Metin türleri ve anlatım biçimleri','Söz sanatları','Fiillerde anlam, kip ve kişi','Ek fiil ve zarflar','Fiillerde yapı','Anlam yönünden anlatım bozuklukları','Yazım kuralları ve noktalama'],
+  'Matematik':['Tam sayılarla işlemler','Rasyonel sayılar ve karşılaştırma','Rasyonel sayılarla işlemler','Oran ve orantı problemleri','Yüzde problemleri','Cebirsel ifadeler','Birinci dereceden denklemler','Doğrular ve açılar'],
+  'Fen Bilimleri':['Uzay araştırmaları ve gök cisimleri','Hücre ve organeller','Mitoz ve mayoz bölünme','Kütle, ağırlık ve kütle çekimi','İş, enerji ve enerji dönüşümleri','Atomlar, elementler ve bileşikler','Karışımlar ve ayırma yöntemleri','Işığın soğurulması ve aynalar','Işığın kırılması ve mercekler'],
+  'Sosyal Bilgiler':['İletişim ve medya','Osmanlı Devleti’nin kuruluşu ve fetihleri','Avrupa’daki gelişmeler ve Osmanlı','Yerleşme, nüfus ve göç','Bilim, teknoloji ve düşünce özgürlüğü','Üretim, ekonomi ve meslekler'],
+  'Din Kültürü ve Ahlak Bilgisi':['Melek ve ahiret inancı','Hac ve umre','Kurban ibadeti','Güzel ahlaki tutum ve davranışlar','Hz. Muhammed’in insani ve peygamberlik yönü']
+ },
+ '8':{
+  'Türkçe':['Sözcükte ve cümlede anlam','Paragrafta anlam ve çıkarım','Söz sanatları ve metin türleri','Fiilimsiler','Cümlenin ögeleri','Cümle türleri ve fiilde çatı','Anlatım bozuklukları','Grafik, tablo ve görsel yorumlama','Yazım ve noktalama'],
+  'Matematik':['Çarpanlar ve katlar','Üslü ifadeler','Kareköklü ifadeler','Cebirsel ifadeler ve özdeşlikler','Doğrusal denklemler','Basit olayların olasılığı'],
+  'Fen Bilimleri':['Mevsimler ve iklim','DNA, kalıtım ve genetik kod','Mutasyon, modifikasyon ve adaptasyon','Katı, sıvı ve gaz basıncı','Periyodik sistem ve kimyasal değişimler','Asitler, bazlar ve madde-ısı ilişkisi','Basit makineler','Enerji dönüşümleri ve çevre'],
+  'T.C. İnkılap Tarihi ve Atatürkçülük':['Mustafa Kemal’in çocukluğu ve eğitimi','Birinci Dünya Savaşı ve Mondros','Millî Mücadele’ye hazırlık','TBMM ve millî egemenlik','Kurtuluş Savaşı’nın cepheleri','Antlaşmalar ve bağımsızlık','Atatürk ilkeleri ve inkılaplar'],
+  'Din Kültürü ve Ahlak Bilgisi':['Kader ve kaza','İrade ve sorumluluk','Zekât ve sadaka','Din ve toplumsal hayat','Hz. Muhammed’in örnek davranışları']
+ },
+ '9':{
+  'Türk Dili ve Edebiyatı':['Sözün inceliği ve metinde anlam','Şiir dili ve söz sanatları','Anlam arayışı ve metin yorumlama','Metnin yapı unsurları','Anlatıcı, bakış açısı ve üslup'],
+  'Matematik':['Gerçek sayılar ve sayı aralıkları','Üslü ve köklü gösterimler','Doğrusal fonksiyonlar','Denklemler ve eşitsizlikler','Algoritmalar ve mantıksal akıl yürütme','Üçgende açı ve kenar ilişkileri','Üçgenlerde eşlik ve benzerlik'],
+  'Fizik':['Fiziğin alanları ve bilimsel araştırma','Temel ve türetilmiş nicelikler','Skaler ve vektörel büyüklükler','Kuvvet ve hareket','Basınç ve sıvı basıncı','Açık hava basıncı ve kaldırma kuvveti'],
+  'Kimya':['Kimyanın günlük yaşamdaki yeri ve güvenlik','Atom modelleri ve orbitaller','Elektron dizilimi ve iyon oluşumu','Periyodik tablo ve özellikler','Metalik, iyonik ve kovalent bağlar','Lewis yapıları ve molekül polarlığı','Bileşikleri adlandırma','Moleküller arası etkileşimler','Katılar, buhar basıncı ve kaynama'],
+  'Biyoloji':['Biyoloji bilimi ve bilimsel araştırma','Canlıların ortak özellikleri','Sınıflandırma ve üç üst âlem sistemi','Biyoçeşitlilik','İnorganik bileşikler','Organik bileşikler ve besinlerin yapısı'],
+  'Tarih':['Tarih öğrenmenin önemi ve tarihî bilgi','Tarih araştırmalarında kaynaklar ve dijitalleşme','Tarım devrimi ve ilk uygarlıklar','Eski Çağ’da yönetim, hukuk ve kültür','Türklerde konargöçer yaşam','Orta Çağ’da göçler ve medeniyetler'],
+  'Coğrafya':['Coğrafyanın konusu ve gelişimi','Harita okuma ve Türkiye’nin konumu','Mekânsal bilgi teknolojileri','Hava olayları ve iklim','İklim sisteminin bileşenleri ve değişkenleri'],
+  'Din Kültürü ve Ahlak Bilgisi':['İnsanın özellikleri ve bilgiye ulaşma','Vahiy, ibadet ve dua','İman ve inanç esasları','İbadetlerin önemi ve temel ilkeleri']
+ },
+ '11':{
+  'Türk Dili ve Edebiyatı':['Edebiyat, dil ve metin sınıfları','Hikâye ve anlatım unsurları','Şiir ve ahenk unsurları','Masal ve fabl','Roman','Tiyatro','Biyografi ve otobiyografi','Mektup, e-posta, günlük ve blog','Yazım, noktalama ve dil bilgisi'],
+  'Matematik':['Önermeler ve mantık','Kümeler ve küme işlemleri','Sayı kümeleri ve bölünebilme','Birinci dereceden denklemler ve eşitsizlikler','Üslü ifadeler ve denklemler','Denklem ve eşitsizlik problemleri','Üçgenler, eşlik ve benzerlik','Dik üçgen ve trigonometri','Üçgende alan','Veri, grafikler ve merkezî eğilim'],
+  'Fizik':['Fizik bilimi ve fiziksel nicelikler','Madde, özkütle ve dayanıklılık','Adezyon, kohezyon ve yüzey gerilimi','Hareket, kuvvet ve Newton yasaları','İş, güç, enerji ve verim','Isı, sıcaklık ve hâl değişimi','Isıl denge, ısı iletimi ve genleşme','Elektrik yükleri ve elektrostatik'],
+  'Kimya':['Kimya bilimi ve laboratuvar güvenliği','Atomun yapısı ve periyodik sistem','Kimyasal türler ve etkileşimleri','Maddenin hâlleri','Su, çevre ve kimya'],
+  'Biyoloji':['Biyoloji ve canlıların ortak özellikleri','İnorganik ve organik bileşikler','Hücre zarı ve madde geçişleri','Hücrenin yapısı ve organeller','Canlıların sınıflandırılması','Canlı âlemleri ve biyoçeşitlilik'],
+  'Tarih':['Tarih bilimi ve zaman','İlk uygarlıklar','Orta Çağ’da dünya','İlk Türk devletleri','İslam medeniyetinin doğuşu','Türklerin İslamiyet’i kabulü ve ilk Türk İslam devletleri'],
+  'Coğrafya':['Doğa, insan ve coğrafya','Dünya’nın şekli ve hareketleri','Koordinatlar, konum ve haritalar','Atmosfer ve iklim elemanları','İklim tipleri ve Türkiye’nin iklimi','Yerleşmeler','Bölgeler ve ülkeler','Doğal çevre ve insan etkisi'],
+  'Din Kültürü ve Ahlak Bilgisi':['Bilgi kaynakları ve iman','Din ve İslam','İbadet ve sorumluluk','Gençlik ve değerler','İslam kültürünün coğrafyası']
+ }
+};
+scholarshipTopics.hazirlik={...scholarshipTopics['8'],
+ 'Matematik':[...scholarshipTopics['8'].Matematik,'Üçgenler','Dönüşüm geometrisi','Eşlik ve benzerlik','Geometrik cisimler','Veri analizi'],
+ 'Fen Bilimleri':[...scholarshipTopics['8']['Fen Bilimleri'],'Elektrik yükleri ve elektrik enerjisi'],
+ 'T.C. İnkılap Tarihi ve Atatürkçülük':[...scholarshipTopics['8']['T.C. İnkılap Tarihi ve Atatürkçülük'],'Demokratikleşme çabaları','Atatürk dönemi dış politika','Atatürk’ün ölümü ve sonrası'],
+ 'Din Kültürü ve Ahlak Bilgisi':[...scholarshipTopics['8']['Din Kültürü ve Ahlak Bilgisi'],'Kur’an ve özellikleri']
+};
+scholarshipTopics['10']={...scholarshipTopics['9'],
+ 'Türk Dili ve Edebiyatı':[...scholarshipTopics['9']['Türk Dili ve Edebiyatı'],'Dilin zenginliği ve edebî anlatım'],
+ 'Matematik':[...scholarshipTopics['9'].Matematik,'İstatistiksel araştırma ve veri analizi','Olasılık'],
+ 'Fizik':[...scholarshipTopics['9'].Fizik,'İş, enerji ve güç','Enerji dönüşümleri ve verim'],
+ 'Kimya':[...scholarshipTopics['9'].Kimya,'Sürdürülebilirlik ve çevre kimyası'],
+ 'Biyoloji':[...scholarshipTopics['9'].Biyoloji,'Hücre ve organeller','Hücre zarından madde geçişleri'],
+ 'Coğrafya':[...scholarshipTopics['9'].Coğrafya,'Nüfus ve nüfusun dağılışı','Ekonomik faaliyetler','Afetler ve sürdürülebilir çevre','Bölgeler ve küresel bağlantılar'],
+ 'Din Kültürü ve Ahlak Bilgisi':[...scholarshipTopics['9']['Din Kültürü ve Ahlak Bilgisi'],'İslam’da ahlak ilkeleri','Kur’an’a göre Hz. Muhammed']
+};
 for(const exam of scholarshipExams){
- const grade=exam.slice(6),middle=['5','6','7'].includes(grade),lower=middle||['8','hazirlik'].includes(grade);
- const courses=lower?['Türkçe','Matematik','Fen Bilimleri',middle?'Sosyal Bilgiler':'T.C. İnkılap Tarihi ve Atatürkçülük','Din Kültürü ve Ahlak Bilgisi']:['Türk Dili ve Edebiyatı','Matematik','Fizik','Kimya','Biyoloji','Tarih','Coğrafya','Din Kültürü ve Ahlak Bilgisi'];
- for(const course of courses)subjects[scholarshipPrefix(exam)+course]=['Konu çalışması','Soru çözümü','Yanlışları tekrar et'];
+ for(const [course,topics] of Object.entries(scholarshipTopics[exam.slice(6)]))subjects[scholarshipPrefix(exam)+course]=topics;
 }
 const defaultTracks={yks:{target:'',field:'sayisal',minutes:180},lgs:{target:'',field:'sayisal',minutes:90},...Object.fromEntries(scholarshipExams.map(exam=>[exam,{target:'',field:'sayisal',minutes:90}]))};
 const examKeys=Object.keys(defaultTracks);
 function initial() {
- return {version:1,catalogs:{lgs:true,iokbs:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+'-'+i,subject,title,status:0}))),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
+ return {version:1,catalogs:{lgs:true,iokbs:true,iokbsTopics:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+(subject.startsWith('İOKBS ')?'-iokbs-topics-':'-')+i,subject,title,status:0}))),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
 }
 function recordExam(record){return isScholarship(record.exam)?record.exam:scholarshipExams.find(exam=>record.subject?.startsWith(scholarshipPrefix(exam)))||(record.exam==='lgs'||record.type==='LGS'||record.subject?.startsWith('LGS ')?'lgs':'yks');}
 function upgrade(data){
@@ -68,6 +133,13 @@ function upgrade(data){
   const ids=new Set(state.topics.map(topic=>topic.id));
   state.topics.push(...base.topics.filter(topic=>isScholarship(recordExam(topic))&&!ids.has(topic.id)));
   state.catalogs.iokbs=true;
+ }
+ if(!state.catalogs.iokbsTopics){
+  const legacy=['Konu çalışması','Soru çözümü','Yanlışları tekrar et'];
+  state.topics=state.topics.filter(t=>!(isScholarship(recordExam(t))&&t.status===0&&legacy.some((title,i)=>t.title===title&&t.id===t.subject+'-'+i)));
+  const ids=new Set(state.topics.map(t=>t.id));
+  state.topics.push(...base.topics.filter(t=>isScholarship(recordExam(t))&&!ids.has(t.id)));
+  state.catalogs.iokbsTopics=true;
  }
  return state;
 }
