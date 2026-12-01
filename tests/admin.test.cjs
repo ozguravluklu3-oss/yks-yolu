@@ -42,3 +42,10 @@ test('search treats SQL wildcard characters as literals and is paginated',async(
  const f=await fixture();const r=await f.handleAdmin(new Request('https://app.example/api/admin/students?q=%25'),f.env,f.actor,{});assert.equal((await r.json()).total,0);
  const all=await (await f.handleAdmin(new Request('https://app.example/api/admin/students'),f.env,f.actor,{})).json();assert.equal(all.total,2);assert.equal(all.limit,25);assert.ok(all.students.every(s=>s.id!=='admin'&&!('password' in s)));
 });
+test('student filtering recognizes scholarship classes without mixing YKS students',async()=>{
+ const f=await fixture();
+ f.DB.db.prepare('INSERT INTO app_records(user_id,collection,record_id,data,revision) VALUES (?,?,?,?,?)').run('student','profile','main',JSON.stringify({name:'Öğrenci',exam:'iokbs-5'}),1);
+ const filtered=await (await f.handleAdmin(new Request('https://app.example/api/admin/students?exam=iokbs-5'),f.env,f.actor,{})).json();
+ assert.equal(filtered.total,1);assert.equal(filtered.students[0].id,'student');
+ await assert.rejects(f.handleAdmin(new Request('https://app.example/api/admin/students?exam=iokbs-12'),f.env,f.actor,{}),error=>error.status===400);
+});

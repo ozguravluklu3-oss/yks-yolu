@@ -1,5 +1,7 @@
 # Son kontrol — 22 Kasım 2026
 
+1 Aralık 2026 bursluluk (İOKBS) güncellemesi, 37 test ve canlı öğrenci/yönetici kontrolleri için [bursluluk raporuna](SCHOLARSHIP.md) bakın.
+
 30 Kasım 2026 tema açılışı ve mobil logo güncellemesi (`v11`): 32 birim/SQLite testi geçti. Mobil tarayıcıda uygulama betiği ve hesap yanıtı bekletilerek koyu temanın korunması ve uzak tema değişikliğinin kaydedilmesi doğrulandı. PWA kurulum koşulları, 7 çevrimdışı sayfa, kayıt koruma ve kullanıcı onaylı güncelleme geçti. Android cihazda işletim sistemi simgesinin yenilenmesi fiziksel cihazda doğrulanmadı; bunu Chrome yönetir. Boş yerel `style.css` korunarak paket, canlı yayınla özeti eşleşen HEAD stil dosyasıyla ayrı dizinde hazırlandı.
 
 30 Kasım 2026 tarihli galeri fotoğrafı düzeltmesi ve 29 test sonucu için [galeri raporuna](GALLERY_2026-11-30.md) bakın.

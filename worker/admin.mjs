@@ -1,4 +1,5 @@
 import {hashPassword,verifyPassword} from './password.mjs';
+import '../core.js';
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const pageOf=url=>{const page=Number(url.searchParams.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)fail('Geçersiz sayfa.');return page;};
@@ -26,7 +27,7 @@ export async function handleAdmin(request,env,actor,body){
  const url=new URL(request.url),path=url.pathname;
  if(path==='/api/admin/students'&&request.method==='GET'){
   const page=pageOf(url),limit=25,q=(url.searchParams.get('q')||'').trim(),exam=url.searchParams.get('exam')||'all',status=url.searchParams.get('status')||'all';
-  if(q.length>120||!['all','yks','lgs'].includes(exam)||!['all','active','suspended'].includes(status))fail('Geçersiz arama.');
+  if(q.length>120||!['all',...globalThis.YKS.examKeys].includes(exam)||!['all','active','suspended'].includes(status))fail('Geçersiz arama.');
   const pattern='%'+q.replace(/[!%_]/g,'!$&')+'%',where=['u.admin=0'],params=[];
   if(q){where.push("(u.email LIKE ? ESCAPE '!' OR u.name LIKE ? ESCAPE '!' OR json_extract(p.data,'$.name') LIKE ? ESCAPE '!')");params.push(pattern,pattern,pattern);}
   if(exam!=='all'){where.push("COALESCE(json_extract(p.data,'$.exam'),'yks')=?");params.push(exam);}

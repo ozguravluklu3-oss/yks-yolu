@@ -44,6 +44,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 ## Değişikliklerde korunacak davranışlar
 
 - YKS/LGS hedefleri ve kayıtları ayrı tutulur. Mod değiştirmek diğer modun kayıtlarını silmez. Eski kayıtlarda sınav etiketi bulunmayabilir; `core.js` yükseltme/sınıflandırma kurallarını kullan.
+- Bursluluk sınıfları `iokbs-5` … `iokbs-11` ve `iokbs-hazirlik` sınav anahtarlarıyla ayrıdır; modeli, MEB kapsamını ve katalog kurallarını [SCHOLARSHIP.md](SCHOLARSHIP.md) açıklar. Yeni özelliklerde sınavları yalnızca YKS/LGS olarak sabitleme; `YKS.examKeys`, `isScholarship` ve `recordExam` kullan. `IOKBS` denemesi 80 soru ve üç yanlış düzeltmesi kullanır.
 - LGS tam denemesi altı dersten ve toplam 90 sorudan oluşur; ders sınırları ayrı doğrulanır. LGS netinde üç, YKS netinde dört yanlış bir doğruyu götürür.
 - Yerel hesapsız kayıt anahtarı `yks-yolu-v1`'dir. Hesaplı veriler ve bekleyen işlemler kullanıcı kimliğine göre ayrı IndexedDB alanlarında tutulur. Birini diğerinin üzerine yazma.
 - Eşitlemeyi tüm veri dosyasını son yazan kazanır biçimine dönüştürme. Farklı alanlar birleşmeli, aynı alandaki çakışma açıkça ele alınmalı; aynı işlem tekrar gönderildiğinde iki kez uygulanmamalı.

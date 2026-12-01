@@ -34,22 +34,40 @@ const subjects = {
 'LGS İngilizce':['Friendship','Teen Life','In the Kitchen','On the Phone','The Internet','Adventures','Tourism','Chores','Science','Natural Forces']
 };
 const lgsTests=Object.keys(subjects).filter(subject=>subject.startsWith('LGS ')).map((subject,index)=>({subject,count:index<3?20:10}));
-const defaultTracks={yks:{target:'',field:'sayisal',minutes:180},lgs:{target:'',field:'sayisal',minutes:90}};
-function initial() {
- return {version:1,catalogs:{lgs:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+'-'+i,subject,title,status:0}))),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
+const scholarshipGrades=['5','6','7','8','hazirlik','9','10','11'];
+const scholarshipExams=scholarshipGrades.map(grade=>'iokbs-'+grade);
+const isScholarship=exam=>scholarshipExams.includes(exam);
+const gradeLabel=exam=>exam==='iokbs-hazirlik'?'Hazırlık':exam.slice(6)+'. sınıf';
+const scholarshipPrefix=exam=>'İOKBS '+gradeLabel(exam)+' ';
+const examLabel=exam=>isScholarship(exam)?'Bursluluk · '+gradeLabel(exam):exam==='lgs'?'LGS':'YKS';
+for(const exam of scholarshipExams){
+ const grade=exam.slice(6),middle=['5','6','7'].includes(grade),lower=middle||['8','hazirlik'].includes(grade);
+ const courses=lower?['Türkçe','Matematik','Fen Bilimleri',middle?'Sosyal Bilgiler':'T.C. İnkılap Tarihi ve Atatürkçülük','Din Kültürü ve Ahlak Bilgisi']:['Türk Dili ve Edebiyatı','Matematik','Fizik','Kimya','Biyoloji','Tarih','Coğrafya','Din Kültürü ve Ahlak Bilgisi'];
+ for(const course of courses)subjects[scholarshipPrefix(exam)+course]=['Konu çalışması','Soru çözümü','Yanlışları tekrar et'];
 }
-function recordExam(record){return record.exam==='lgs'||record.type==='LGS'||record.subject?.startsWith('LGS ')?'lgs':'yks';}
+const defaultTracks={yks:{target:'',field:'sayisal',minutes:180},lgs:{target:'',field:'sayisal',minutes:90},...Object.fromEntries(scholarshipExams.map(exam=>[exam,{target:'',field:'sayisal',minutes:90}]))};
+const examKeys=Object.keys(defaultTracks);
+function initial() {
+ return {version:1,catalogs:{lgs:true,iokbs:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+'-'+i,subject,title,status:0}))),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
+}
+function recordExam(record){return isScholarship(record.exam)?record.exam:scholarshipExams.find(exam=>record.subject?.startsWith(scholarshipPrefix(exam)))||(record.exam==='lgs'||record.type==='LGS'||record.subject?.startsWith('LGS ')?'lgs':'yks');}
 function upgrade(data){
  const base=initial();if(!data)return base;
  if(data.version!==1||!Array.isArray(data.topics)||!Array.isArray(data.tasks))throw Error('Kayıt biçimi okunamadı.');
  const state={...base,...data,profile:{...base.profile,...data.profile},timer:{...base.timer,...data.timer},catalogs:{...data.catalogs}};
- state.profile.exam=state.profile.exam==='lgs'?'lgs':'yks';
+ state.profile.exam=examKeys.includes(state.profile.exam)?state.profile.exam:'yks';
  state.profile.tracks={...structuredClone(defaultTracks),...data.profile?.tracks};
  state.profile.tracks[state.profile.exam]={target:state.profile.target,field:state.profile.field,minutes:state.profile.minutes};
  if(!state.catalogs.lgs){
   const ids=new Set(state.topics.map(topic=>topic.id));
   state.topics=[...state.topics,...base.topics.filter(topic=>topic.subject.startsWith('LGS ')&&!ids.has(topic.id))];
   state.catalogs.lgs=true;
+ }
+ // New catalog entries are merged once; existing statuses and deleted topics remain intact.
+ if(!state.catalogs.iokbs){
+  const ids=new Set(state.topics.map(topic=>topic.id));
+  state.topics.push(...base.topics.filter(topic=>isScholarship(recordExam(topic))&&!ids.has(topic.id)));
+  state.catalogs.iokbs=true;
  }
  return state;
 }
@@ -58,7 +76,7 @@ function profileForExam(profile,exam){
  return {...defaultTracks[exam],...saved,...(profile.exam===exam?{target:profile.target,field:profile.field,minutes:profile.minutes}:{})};
 }
 function changeProfile(profile,values){
- const exam=values.exam==='lgs'?'lgs':'yks';
+ const exam=examKeys.includes(values.exam)?values.exam:'yks';
  const tracks={...structuredClone(defaultTracks),...profile.tracks};
  tracks[profile.exam||'yks']={target:profile.target,field:profile.field,minutes:profile.minutes};
  const active={target:values.target,field:values.field||tracks[exam].field,minutes:values.minutes};
@@ -66,6 +84,8 @@ function changeProfile(profile,values){
  return {name:values.name,exam,...active,tracks};
 }
 function inField(subject, field, exam='yks') {
+ if(isScholarship(exam))return subject.startsWith(scholarshipPrefix(exam));
+ if(subject.startsWith('İOKBS '))return false;
  if(exam==='lgs')return subject.startsWith('LGS ');
  if(subject.startsWith('LGS '))return false;
  if(subject.startsWith('TYT'))return true;
@@ -92,8 +112,8 @@ function plan(state, start=day()) {
  for(let d=0;d<7;d++) {
   let remaining=minutes;const date=shift(start,d);
   while(remaining>0) {
-   const t=topics[cursor++%topics.length], duration=Math.min(exam==='lgs'?25:45,remaining);
-   const title=t.title+' · '+(cursor%2?'Konu çalışması':'Soru çözümü');
+   const t=topics[cursor++%topics.length], duration=Math.min(exam!=='yks'?25:45,remaining);
+   const title=isScholarship(exam)?t.subject.replace(scholarshipPrefix(exam),'')+' · '+t.title:t.title+' · '+(cursor%2?'Konu çalışması':'Soru çözümü');
    if(!retained.some(x=>recordExam(x)===exam&&x.date===date&&x.title===title))result.push({id:id(),exam,title,subject:t.subject,date,minutes:duration,done:false,auto:true});
    remaining-=duration;
   }
@@ -104,7 +124,7 @@ function validateCounts(correct, wrong, blank, limit) {
  if(![correct,wrong,blank].every(n=>Number.isInteger(n)&&n>=0))throw Error('Soru sayıları sıfır veya pozitif tam sayı olmalı.');
  if(correct+wrong+blank!==limit)throw Error('Doğru, yanlış ve boş toplamı '+limit+' olmalı.');
 }
-function examRule(type='TYT'){return {total:type==='LGS'?90:type==='TYT'?120:80,divisor:type==='LGS'?3:4};}
+function examRule(type='TYT'){return {total:type==='LGS'?90:type==='TYT'?120:80,divisor:['LGS','IOKBS'].includes(type)?3:4};}
 const net = x => x.correct-x.wrong/examRule(x.type).divisor;
 function lgsResult(sections){
  if(!Array.isArray(sections)||sections.length!==lgsTests.length)throw Error('Altı LGS dersinin sonuçlarını gir.');
@@ -147,5 +167,5 @@ function dailyQuote(date=day()){
  return {date,text:dailyQuotes[((index%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length]};
 }
 function timerLeft(timer, now=Date.now()) {return timer.running?Math.max(0,Math.ceil((timer.end-now)/1000)):timer.remaining;}
-root.YKS={day,shift,id,subjects,lgsTests,initial,upgrade,recordExam,profileForExam,changeProfile,inField,plan,net,examRule,lgsResult,validateCounts,timerLeft,dailyQuote};
+root.YKS={day,shift,id,subjects,lgsTests,scholarshipGrades,scholarshipExams,isScholarship,gradeLabel,scholarshipPrefix,examLabel,examKeys,initial,upgrade,recordExam,profileForExam,changeProfile,inField,plan,net,examRule,lgsResult,validateCounts,timerLeft,dailyQuote};
 })(globalThis);
