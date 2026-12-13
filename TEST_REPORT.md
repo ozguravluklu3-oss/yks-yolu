@@ -1,5 +1,7 @@
 # Son kontrol — 22 Kasım 2026
 
+13 Aralık 2026 görev süresi düzeltmesi (`v16`): görev formu 5 dakikalık adımlar yerine 1–600 arasında her tam dakikayı kabul eder; yönetici ve sunucunun mevcut sınırıyla uyumludur. Tarayıcıda 12 dakikalık görevin kaydı ve yeniden açılışta korunması, 1/37/600 kabulü, 0/kesirli/601 reddi, mobil görünüm ve PWA güncellemesi doğrulandı.
+
 13 Aralık 2026 Koçum güncellemesi: 46 birim/SQLite testi, resmî veri bağlantısı, mobil/masaüstü arayüzü, PWA ve canlı iki tarayıcıda yenilemeden güncelleme geçti. Kapsam, kaynaklar ve sınırlar: [COACH.md](COACH.md).
 
 Aynı tarihli `v15` eklemesi: tüm üniversite/bölüm hedef alanlarına ilk harften öneriler eklendi; 46 test, tarayıcıda alan seçimi/hedef kaydı ve canlı 320/390 px/masaüstü kontrolü geçti. Ayrıntılar aynı rehberdedir.
