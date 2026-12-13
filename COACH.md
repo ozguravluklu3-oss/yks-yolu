@@ -10,6 +10,8 @@ Bu davranış `target-suggestions.js` üzerinden Koçum'un üniversite ve bölü
 
 `v17` ile Koçum'da üniversite ve bölüm için arama ve seçim tek görünür alanda birleşir. `data-education-browse="true"` olan alan odağa geldiğinde tam liste açılır; liste kaydırılabilir ve yazıldıkça daralır. Seçili resmî kimlikler gizli alanlarda tutulur; metni değiştirmek eski kimliği ve program seçimini temizler. Kaydedilmiş hedefin metin ve kimlikleri birlikte geri yüklenir. Aynı kaydırılabilir öneri davranışı YKS profil ve yönetici hedefinde de kullanılır.
 
+`v20` program arama düzeltmesi: **Programları bul**, öneriye dokunulmadan yazılan üniversite/bölümü de resmî listede tek bir adla eşleşiyorsa çözer; Türkçe harflerin aksansız yazımı desteklenir. Birden fazla eşleşmede ilk sonuç kendiliğinden seçilmez; ilgili alan açılıp seçim istenir. Sonuç sayısı gösterilir ve program alanına odaklanılır. Başarısız yeniden aramada eski programlar temizlenir; arama sırasında seçim değişmişse eski yanıt uygulanmaz. `node scripts/check-coach-find.cjs <uygulama-kök-adresi>` bu akışı ayrı hesapsız tarayıcıda, gerçek öğrenci kaydını değiştirmeden doğrular.
+
 13 Aralık 2026 öneri güncellemesi (`v15`, Worker `a089602a-0f14-4d2d-8920-2067dfc86e97`): 46 test geçti. Yerel tarayıcıda ilk harf, Türkçe/aksansız yazım, klavye ve dokunma seçimi, boş/sonuçsuz arama, öğrenci hedef kaydı ve ortak yönetici alanı bağlamı kontrol edildi. Canlı `node scripts/check-target-suggestions.cjs https://yks-yolu.yks-yolu.workers.dev` kontrolü üniversite/bölüm önerilerini, birleşik hedef kaydını, LGS'de önerilerin kapanmasını ve 320/390 px ile masaüstü görünümünü doğruladı. PWA çevrimdışı kullanım ve güncelleme akışı geçti. Gerçek öğrenci kaydı değiştirilmedi.
 
 ## Kaynak ve hesaplama

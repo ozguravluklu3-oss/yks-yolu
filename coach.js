@@ -8,6 +8,14 @@ const current=()=>bridge?.getState(),code=()=>current()?.coach?.programCode||'';
 const htmlLink=code=>'https://yokatlas.yok.gov.tr/detay/'+code;
 async function request(path){const r=await fetch('/api/coach/'+path,{cache:'no-store'}),data=await r.json();if(!r.ok)throw Error(data.error||'Resmî veriye ulaşılamadı.');return data;}
 function status(message){const e=document.querySelector('#coach-status');if(e)e.textContent=message;}
+function resolveChoice(value,items,selectedId){
+ const fold=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim(),query=fold(value);
+ if(!query)return null;
+ const selected=items.find(item=>String(item.id)===selectedId&&fold(item.name)===query);if(selected)return selected;
+ const exact=items.filter(item=>fold(item.name)===query);if(exact.length)return exact.length===1?exact[0]:null;
+ const matches=items.filter(item=>query.split(/\s+/).every(term=>fold(item.name).includes(term)));
+ return matches.length===1?matches[0]:null;
+}
 function panel(title,content){return '<section class="card coach-card"><h2>'+title+'</h2>'+content+'</section>';}
 function historyHTML(state,type,scoreType,range){
  const history=C.history(state,type,scoreType),gap=C.comparison(history,range);
@@ -72,12 +80,24 @@ document.addEventListener('change',async event=>{
 document.addEventListener('click',async event=>{
  if(event.target.id==='coach-refresh'){if(!lookups)await mount(bridge);reference=null;await loadReference(true);return;}
  if(event.target.id!=='coach-find')return;
- const university=document.querySelector('#coach-university').value,group=document.querySelector('#coach-group').value;
- if(!university||!group){status('Üniversite ve bölüm seç.');return;}
- const button=event.target;button.disabled=true;status('Seçimine uygun programlar aranıyor…');
- try{const data=await request('programs?university='+university+'&group='+group),select=document.querySelector('#coach-program');if(!select||document.querySelector('#coach-university').value!==university||document.querySelector('#coach-group').value!==group)return;
-  select.innerHTML='<option value="">Program seç…</option>'+data.programs.map(p=>'<option value="'+p.code+'">'+esc(p.department+' · '+p.faculty+' · '+p.language+(p.scholarship?' · '+p.scholarship:'')+' · '+p.code)+'</option>').join('');status(data.programs.length?'Tam programını seçip hedefini kaydet.':'Bu üniversitede seçtiğin bölüm için program bulunamadı.');
- }catch(error){status(error.message);}finally{button.disabled=false;}
+ const button=event.target,form=button.closest('form'),universityInput=form.querySelector('#coach-university-search'),groupInput=form.querySelector('#coach-group-search'),select=form.querySelector('#coach-program');
+ let universityText=universityInput.value,groupText=groupInput.value;
+ const unchanged=()=>form.isConnected&&universityInput.value===universityText&&groupInput.value===groupText;
+ button.disabled=true;button.setAttribute('aria-busy','true');select.innerHTML='<option value="">Programlar aranıyor…</option>';status('Seçimine uygun programlar aranıyor…');
+ try{
+  lookups ||=await window.YKSTargetSuggestions.lookups();if(!unchanged())return;
+  const university=resolveChoice(universityText,lookups.universities,form.querySelector('#coach-university').value),group=resolveChoice(groupText,lookups.groups,form.querySelector('#coach-group').value);
+  if(!university||!group){
+   const input=!university?universityInput:groupInput;
+   select.innerHTML='<option value="">Önce üniversite ve bölümünü seç</option>';
+   status(!university?'Üniversite adını tamamla veya açılan listeden üniversiteni seç.':'Bölüm adını tamamla veya açılan listeden bölümünü seç.');input.focus();input.scrollIntoView({block:'center',behavior:'smooth'});return;
+  }
+  form.querySelector('#coach-university').value=String(university.id);form.querySelector('#coach-group').value=String(group.id);
+  universityInput.value=universityText=university.name;groupInput.value=groupText=group.name;
+  const data=await request('programs?university='+university.id+'&group='+group.id);if(!unchanged())return;
+  select.innerHTML='<option value="">'+(data.programs.length?'Program seç…':'Bu seçim için program bulunamadı')+'</option>'+data.programs.map(p=>'<option value="'+p.code+'">'+esc(p.department+' · '+p.faculty+' · '+p.language+(p.scholarship?' · '+p.scholarship:'')+' · '+p.code)+'</option>').join('');status(data.programs.length?data.programs.length+' program bulundu. Dil ve burs seçeneğini seçip hedefini kaydet.':'Bu üniversitede seçtiğin bölüm için program bulunamadı. Üniversite veya bölüm seçimini değiştirebilirsin.');
+  if(data.programs.length){select.focus();select.scrollIntoView({block:'center',behavior:'smooth'});}
+ }catch(error){if(unchanged()){select.innerHTML='<option value="">Arama tamamlanamadı; tekrar deneyebilirsin</option>';status(error.message);}}finally{button.disabled=false;button.removeAttribute('aria-busy');}
 });
 document.addEventListener('submit',async event=>{
  if(event.target.id!=='coach-target-form')return;event.preventDefault();const programCode=event.target.querySelector('#coach-program').value;
