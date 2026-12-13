@@ -36,12 +36,14 @@
 }
 [data-theme="night"] {
  color-scheme:dark;
- --bg:#141622;--surface:#1e2030;--surface-alt:#272a3d;--text:#eeeef8;--muted:#b1b5cc;--border:#36394f;
- --primary:#b7a7fa;--on-primary:#211a39;--primary-soft:#302b47;--primary-text:#c6b9ff;
- --progress:#b7a7fa;--bar:#4e456f;--track:#303247;
- --hero:#2a2544;--hero-title:#faf7ff;--hero-copy:#d3cce8;--hero-eyebrow:#c6b9ff;
- --hero-button:#c7b7ff;--hero-button-text:#251d3e;--timer-text:#d3c6ff;--art:#8d79c2;--art-light:#dfc2ff;
+ --bg:#000;--surface:#000;--surface-alt:#000;--text:#fff;--muted:#fff;--border:#383838;
+ --primary:#fff;--on-primary:#000;--primary-soft:#151515;--primary-text:#fff;
+ --progress:#fff;--bar:#aaa;--track:#222;
+ --hero:#000;--hero-title:#fff;--hero-copy:#fff;--hero-eyebrow:#fff;
+ --hero-button:#000;--hero-button-text:#fff;--timer-text:#fff;--art:#555;--art-light:#bbb;
 }
+[data-theme="night"] .button.primary,[data-theme="night"] .hero .button{background:#000;color:#fff;border:1px solid #777}
+[data-theme="night"] .hero{border:1px solid var(--border)}
 .primary,.brandmark{color:var(--on-primary)}
 .brandmark{background:transparent;flex-shrink:0}
 .brandmark img{display:block;width:100%;height:100%;border-radius:inherit}

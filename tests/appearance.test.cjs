@@ -12,8 +12,8 @@ function boot(values={},blocked=false){
 }
 test('account theme is applied before asynchronous account data, rather than the guest theme',()=>{
  const result=boot({'yks-active-account':'account-id','yks-display-theme':'night','yks-yolu-v1':JSON.stringify({appearance:{theme:'violet'}})});
- assert.equal(result.root.dataset.theme,'night');assert.equal(result.root.style.backgroundColor,'#141622');assert.equal(result.root.style.colorScheme,'dark');
- assert.equal(result.meta.content,'#2a2544');
+ assert.equal(result.root.dataset.theme,'night');assert.equal(result.root.style.backgroundColor,'#000000');assert.equal(result.root.style.colorScheme,'dark');
+ assert.equal(result.meta.content,'#000000');
  result.appearance.apply('ocean');
  assert.equal(result.storage.get('yks-display-theme'),'ocean');assert.equal(result.root.style.backgroundColor,'#071729');
 });

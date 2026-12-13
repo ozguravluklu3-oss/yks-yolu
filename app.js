@@ -69,7 +69,7 @@ const themes={
  forest:{name:'Orman',description:'Doğadan bir nefes',color:'#167453',background:'#e8f5ed'},
  sunset:{name:'Gün batımı',description:'Sıcak ve enerjik',color:'#b94932',background:'#fff0e8'},
  coffee:{name:'Koyu Kahve',description:'Sıcak ve sakin tonlar',color:'#dba873',background:'#2a1d17'},
- night:{name:'Gece',description:'Koyu görünüm',color:'#b7a7fa',background:'#1b1c2b'}
+ night:{name:'Gece',description:'Tam siyah görünüm',color:'#ffffff',background:'#000000'}
 };
 let initialThemePending=true;
 function applyTheme(){
