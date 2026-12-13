@@ -78,7 +78,7 @@ export async function handleAdmin(request,env,actor,body){
   const results=await env.DB.batch(queries);await assertApplied(env,actor,results);await closeSessions(env,target.id);return json({ok:true});
  }
  if(action==='password'){
-  if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail('Yeni parola 12–128 karakter olmalı.');
+  if(typeof body.password!=='string'||body.password.length<6||body.password.length>128)fail('Yeni parola 6–128 karakter olmalı.');
   if(typeof body.adminPassword!=='string'||body.adminPassword.length>128)fail('Yönetici parolanı yaz.');
   const credential=await env.DB.prepare("SELECT password FROM account WHERE userId=? AND providerId='credential'").bind(actor.id).first();
   if(!credential||!await verifyPassword({password:body.adminPassword,hash:credential.password}))fail('Yönetici parolan hatalı.',403);

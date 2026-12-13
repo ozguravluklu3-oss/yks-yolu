@@ -1,5 +1,7 @@
 # Yönetici paneli
 
+Yeni parolalar 6–128 karakterdir; öğrenci kayıt/kurtarma/değiştirme akışlarıyla aynı sınır uygulanır. Parola alanlarındaki göz düğmesi yalnızca basılı tutulduğu sürece gösterir. Öğrenci parolasını yenileme yine yöneticinin mevcut parolasını doğrular ve öğrencinin oturumlarını/kurtarma kodunu geçersiz kılar.
+
 [Yönetici panelini aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/#yonetim)
 
 Uygulamadaki hesabınla giriş yap. D1 `user` tablosunda `admin=1` olan ve dondurulmamış hesaplar yönetici panelini açabilir. Menüde ve üst çubukta yönetici bağlantısı görünür; Ayarlar'dan da ulaşılır. Yeni hesaplar her zaman `admin=0` olarak açılır. Kayıt isteğine eklenen yönetici/dondurma alanları yok sayılır. Yetki yalnızca veritabanından verilir; panelden başka yönetici atanmaz.

@@ -22,7 +22,7 @@ Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri
 
 ## Kullanım
 
-Uygulamayı yukarıdaki adresten açın. Sağ üstteki hesap düğmesinden e-posta ve en az 12 karakterlik parolayla hesap oluşturun. Aynı hesapla diğer cihazda giriş yaptığınızda kayıtlar sayfa yenilenmeden eşitlenir. Hesapsız kullanım da devam eder.
+Uygulamayı yukarıdaki adresten açın. Sağ üstteki hesap düğmesinden e-posta ve en az 6 karakterlik parolayla hesap oluşturun. Aynı hesapla diğer cihazda giriş yaptığınızda kayıtlar sayfa yenilenmeden eşitlenir. Hesapsız kullanım da devam eder.
 
 Hesaplı kayıtların asıl kopyası Cloudflare D1 veritabanındadır. Her hesap için bir Durable Object yazmaları sıraya koyar ve WebSocket üzerinden diğer cihazlara değişiklik bildirir. Farklı kayıtlar ve aynı kaydın farklı alanları birleştirilir. Aynı alan iki farklı şekilde değiştirilirse uygulama içinde seçim istenir.
 

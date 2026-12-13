@@ -30,9 +30,10 @@ test('suspension revokes all sessions, restoration preserves study data',async()
  const expectedUpdatedAt=f.DB.db.prepare('SELECT updatedAt FROM user WHERE id=?').get('student').updatedAt;await f.call('suspension',{suspended:0,expectedUpdatedAt});assert.equal(f.DB.db.prepare('SELECT suspended FROM user WHERE id=?').get('student').suspended,0);assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM app_meta').get().n,1);assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM admin_audit').get().n,2);
 });
 test('password reset requires the admin password, hashes the new password and revokes recovery and sessions',async()=>{
- const f=await fixture(),adminPassword='AdminPassword123!',next='StudentPassword123!';
+ const f=await fixture(),adminPassword='AdminPassword123!',next='Ab12xy';
  for(const [id,user,password] of [['a1','admin',adminPassword],['a2','student','OldPassword123!']])f.DB.db.prepare('INSERT INTO account(id,accountId,providerId,userId,password,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?)').run(id,user,'credential',user,await f.hashPassword(password),f.created,f.created);
  f.DB.db.prepare('INSERT INTO recovery_keys VALUES (?,?,?)').run('student','old-recovery-hash',1);
+ await assert.rejects(f.call('password',{password:'Ab12x',adminPassword,expectedUpdatedAt:f.created}),e=>e.status===400);
  await assert.rejects(f.call('password',{password:next,adminPassword:'wrong',expectedUpdatedAt:f.created}),e=>e.status===403);
  await f.call('password',{password:next,adminPassword,expectedUpdatedAt:f.created});const hash=f.DB.db.prepare('SELECT password FROM account WHERE userId=?').get('student').password;assert.notEqual(hash,next);assert.ok(await f.verifyPassword({password:next,hash}));assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM recovery_keys').get().n,0);
  const audit=f.DB.db.prepare('SELECT * FROM admin_audit').get();assert.equal(audit.action,'student.password');assert.ok(!JSON.stringify(audit).includes(next));assert.ok(!JSON.stringify(audit).includes(adminPassword));
