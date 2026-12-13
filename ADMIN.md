@@ -8,6 +8,8 @@ Uygulamadaki hesabınla giriş yap. D1 `user` tablosunda `admin=1` olan ve dondu
 
 ## Kullanım
 
+Hedef alanının kimliği `student-target`'tır. Eski `ad-target` kimliği [EasyList reklam gizleme kuralıyla](https://github.com/easylist/easylist/blob/master/easylist/easylist_general_hide.txt) çakıştığı için bazı tarayıcılarda kutu görünmeyebiliyordu. Formdaki `name="target"`, kayıt biçimi ve yetki kontrolleri aynıdır. Üniversite/bölüm önerileri YKS hedefinde, serbest hedef yazımı diğer sınavlarda çalışır. `node scripts/check-admin-target.cjs <uygulama-kök-adresi>` gerçek yönetici API isteklerini bellekteki örnek öğrenciyle karşılayarak görünüm, öneri ve onaylı form kaydını test eder; hiçbir hesaba yetki vermez ve gerçek öğrenci verisini değiştirmez.
+
 - **Öğrenciler:** ada/e-postaya göre arama, YKS/LGS ve hesap durumu filtreleri, sayfalama, kayıt güncelleme zamanı ve tamamlanan konu sayısı. Yönetici hesapları öğrenci listesine dahil edilmez.
 - **Özet ve hedef:** öğrencinin YKS/LGS hedeflerini, adını, alanını, günlük süresini ve toplam çalışma sonuçlarını incele; profilini düzenle. Hazırlık sınavı değiştirilirse açık odak sayacı sıfırlanır; diğer sınavın kayıtları korunur.
 - **Görevler ve konular:** ekle, düzenle veya tek kaydı sil. Konular ders seçimiyle açılır. Düzenlemeler öğrencinin açık cihazlarına mevcut eşitleme kanalıyla bildirilir.
