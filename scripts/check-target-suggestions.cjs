@@ -7,6 +7,7 @@ async function main(){
  const b=await browser();
  const type=async(selector,value)=>b.run('(()=>{const input=document.querySelector('+JSON.stringify(selector)+');input.value='+JSON.stringify(value)+';input.dispatchEvent(new Event("input",{bubbles:true}));})()');
  await b.run('location.hash="kocum"');await b.wait('document.querySelector("#coach-university")?.disabled===false');
+ await b.run('document.querySelector("#coach-university-search").click()');await b.wait('document.querySelectorAll("#coach-university-suggestions button").length>8');assert.equal(await b.run('document.querySelector("#coach-university").type'),'hidden');assert.ok(await b.run('document.querySelector("#coach-university-suggestions").scrollHeight>document.querySelector("#coach-university-suggestions").clientHeight'));
  await type('#coach-university-search','b');await b.wait('Boolean(document.querySelector("#coach-university-suggestions button"))');
  for(const width of [1440,390,320]){await b.cdp('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<760});assert.equal(await b.run('document.documentElement.scrollWidth<=innerWidth'),true);}
  await type('#coach-university-search','bogazici');await b.wait('Boolean(document.querySelector("#coach-university-suggestions button"))');await b.run('document.querySelector("#coach-university-suggestions button").click()');assert.equal(await b.run('document.querySelector("#coach-university").value'),'105322');

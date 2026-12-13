@@ -1,5 +1,7 @@
 # Son kontrol — 22 Kasım 2026
 
+13 Aralık 2026 birleşik seçim alanları (`v17`, Worker `487f6b21-22e0-4f3e-9366-d9c5d6f30bbb`): üniversite ve bölümün arama/seçme kontrolleri tek görünür alanda birleşti. Boş alana dokunarak tam listeyi açma, kaydırma, yazarak filtreleme, seçim ve yeniden açıldığında hedef metninin geri yüklenmesi tarayıcıda doğrulandı. 46 test, mobil/masaüstü ve PWA kontrolleri geçti; canlı hesapsız tarayıcı kontrolü de geçti.
+
 13 Aralık 2026 görev süresi düzeltmesi (`v16`): görev formu 5 dakikalık adımlar yerine 1–600 arasında her tam dakikayı kabul eder; yönetici ve sunucunun mevcut sınırıyla uyumludur. Tarayıcıda 12 dakikalık görevin kaydı ve yeniden açılışta korunması, 1/37/600 kabulü, 0/kesirli/601 reddi, mobil görünüm ve PWA güncellemesi doğrulandı.
 
 13 Aralık 2026 Koçum güncellemesi: 46 birim/SQLite testi, resmî veri bağlantısı, mobil/masaüstü arayüzü, PWA ve canlı iki tarayıcıda yenilemeden güncelleme geçti. Kapsam, kaynaklar ve sınırlar: [COACH.md](COACH.md).

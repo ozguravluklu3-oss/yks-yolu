@@ -37,13 +37,15 @@ function analysis(state){
 }
 function html(state){
  if(state.profile.exam!=='yks')return '<div class="heading"><div><h1>Koçum</h1><p class="muted">Üniversite ve bölüm hedefine giden yol.</p></div></div>'+panel('YKS hedefinle devam et','<p>Üniversite karşılaştırması YKS denemelerini kullanır. Ayarlar’dan YKS hazırlığını seçerek Koçum’u açabilirsin.</p><a class="button primary" href="#ayarlar">Sınav ayarlarını aç</a>');
- return '<div class="heading"><div><p class="eyebrow">HEDEFİNE GÖRE ÇALIŞ</p><h1>Koçum</h1><p class="muted">Hedefini araştır, net gelişimini gör, sıradaki çalışma adımını seç.</p></div></div>'+panel('Üniversite ve bölümünü seç','<form id="coach-target-form"><label for="coach-university-search">Üniversite ara</label><input id="coach-university-search" type="search" autocomplete="off" data-education-suggest="university" placeholder="Üniversite adını yaz"><label for="coach-university">Üniversite</label><select id="coach-university" required disabled><option value="">Liste yükleniyor…</option></select><label for="coach-group-search">Bölüm ara</label><input id="coach-group-search" data-education-suggest="group" type="search" placeholder="Bölüm adını yaz"><label for="coach-group">Bölüm</label><select id="coach-group" required disabled><option value="">Liste yükleniyor…</option></select><button type="button" class="button" id="coach-find">Programları bul</button><label for="coach-program">Program, öğretim dili ve burs seçeneği</label><select id="coach-program" required><option value="">Önce üniversite ve bölümünü seç</option></select><p class="form-hint">Aynı bölümün dil ve burs seçeneklerinin program kodları farklı olabilir.</p><p id="coach-status" role="status" class="form-hint"></p><button type="submit" class="button primary">Hedefimi kaydet</button> <button type="button" class="button" id="coach-refresh">Güncel veriyi getir</button></form>')+'<div id="coach-analysis">'+analysis(state)+'</div>';
+ return '<div class="heading"><div><p class="eyebrow">HEDEFİNE GÖRE ÇALIŞ</p><h1>Koçum</h1><p class="muted">Hedefini araştır, net gelişimini gör, sıradaki çalışma adımını seç.</p></div></div>'+panel('Üniversite ve bölümünü seç','<form id="coach-target-form"><label for="coach-university-search">Üniversite</label><div class="coach-picker"><input id="coach-university-search" type="search" autocomplete="off" required data-education-suggest="university" data-education-browse="true" placeholder="Üniversite yaz veya listeden seç"><span aria-hidden="true">⌄</span></div><input id="coach-university" type="hidden" disabled><label for="coach-group-search">Bölüm</label><div class="coach-picker"><input id="coach-group-search" data-education-suggest="group" data-education-browse="true" required type="search" placeholder="Bölüm yaz veya listeden seç"><span aria-hidden="true">⌄</span></div><input id="coach-group" type="hidden" disabled><button type="button" class="button" id="coach-find">Programları bul</button><label for="coach-program">Program, öğretim dili ve burs seçeneği</label><select id="coach-program" required><option value="">Önce üniversite ve bölümünü seç</option></select><p class="form-hint">Aynı bölümün dil ve burs seçeneklerinin program kodları farklı olabilir.</p><p id="coach-status" role="status" class="form-hint"></p><button type="submit" class="button primary">Hedefimi kaydet</button> <button type="button" class="button" id="coach-refresh">Güncel veriyi getir</button></form>')+'<div id="coach-analysis">'+analysis(state)+'</div>';
 }
 function refresh(state){const node=document.querySelector('#coach-analysis');if(node){node.innerHTML=analysis(state);if(state.coach?.programCode&&reference?.program.code!==state.coach.programCode)loadReference();}}
 function populateTarget(){
  if(draft||reference?.program.code!==code())return;
  const p=reference.program,university=document.querySelector('#coach-university'),group=document.querySelector('#coach-group'),program=document.querySelector('#coach-program');
  if(university)university.value=String(p.universityId);if(group)group.value=String(p.groupId);
+ const universityText=document.querySelector('#coach-university-search'),groupText=document.querySelector('#coach-group-search');
+ if(universityText)universityText.value=p.university;if(groupText)groupText.value=lookups?.groups.find(g=>g.id===p.groupId)?.name||p.department;
  if(program)program.innerHTML='<option value="'+p.code+'">'+esc(p.department+' · '+p.code)+'</option>';
 }
 async function loadReference(force=false){
@@ -53,20 +55,13 @@ async function loadReference(force=false){
  catch(error){if(turn===generation)status(error.message);}
  finally{if(turn===generation)loadingCode='';}
 }
-function options(select,items,selected){select.innerHTML='<option value="">Seç…</option>'+items.map(item=>'<option value="'+item.id+'" '+(String(selected)===String(item.id)?'selected':'')+'>'+esc(item.name)+'</option>').join('');select.disabled=false;}
-const searchText=value=>value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
-function filterLookup(kind){
- const node=document.querySelector('#coach-'+kind);if(!node||!lookups)return;
- const selected=node.value,search=searchText(document.querySelector('#coach-'+kind+'-search').value),items=kind==='university'?lookups.universities:lookups.groups;
- options(node,items.filter(item=>search.split(/\s+/).every(term=>searchText(item.name).includes(term))||String(item.id)===selected),selected);
-}
 async function mount(value){
  bridge=value;if(!document.querySelector('#coach-target-form'))return;draft=false;anchor=structuredClone(current().coach||{programCode:''});
- try{lookups ||=await window.YKSTargetSuggestions.lookups();if(!document.querySelector('#coach-target-form'))return;filterLookup('university');filterLookup('group');}
+ try{lookups ||=await window.YKSTargetSuggestions.lookups();if(!document.querySelector('#coach-target-form'))return;document.querySelector('#coach-university').disabled=false;document.querySelector('#coach-group').disabled=false;}
  catch(error){status(error.message);}
  populateTarget();loadReference();
 }
-document.addEventListener('input',event=>{if(!event.target.closest('#coach-target-form'))return;draft=true;if(event.target.id==='coach-university-search')filterLookup('university');if(event.target.id==='coach-group-search')filterLookup('group');});
+document.addEventListener('input',event=>{if(!event.target.closest('#coach-target-form'))return;draft=true;const kind=event.target.id==='coach-university-search'?'university':event.target.id==='coach-group-search'?'group':null;if(kind){document.querySelector('#coach-'+kind).value='';document.querySelector('#coach-program').innerHTML='<option value="">Programları bul düğmesine bas</option>';}});
 document.addEventListener('change',async event=>{
  if(event.target.closest('#coach-target-form')){draft=true;if(['coach-university','coach-group'].includes(event.target.id))document.querySelector('#coach-program').innerHTML='<option value="">Programları bul düğmesine bas</option>';}
  if(event.target.dataset.coachExam){
