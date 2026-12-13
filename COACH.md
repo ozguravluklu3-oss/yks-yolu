@@ -4,6 +4,12 @@ Koçum, YKS öğrencisinin üniversite ve program hedefini resmî YÖK Atlas ver
 
 Üniversite ve bölüm aranır; dil, fakülte, burs ve program kodu dikkate alınarak tam program seçilir. Hedef hesapla eşitlenir. Mevcut serbest metin profil hedefi korunur; yapılandırılmış program seçimi Koçum içinde yapılır.
 
+Üniversite aramasında ilk harften itibaren en fazla sekiz eşleşme arama alanının altında görünür. Öneriye dokunmak veya Enter'a basmak üniversiteyi seçer. Ok tuşlarıyla önerilerde gezilebilir; Escape listeyi kapatır. Türkçe harfler ve aksansız yazım birlikte aranır. Seçim değişince önceki program seçimi temizlenir.
+
+Bu davranış `target-suggestions.js` üzerinden Koçum'un üniversite ve bölüm aramalarında, öğrencinin YKS profil hedefinde ve yönetici panelindeki öğrencinin YKS hedefinde ortaktır. Birleşik hedefte üniversite seçimi `Üniversite · ` yazar; ardından bölüm yazılıp öneriden seçilebilir. Alan serbest metin olarak düzenlenebilir. Uzun üniversite/bölüm adları için profil hedefi sınırı 240 karakterdir. LGS ve İOKBS hedeflerinde üniversite önerisi açılmaz. Yeni hedef alanlarını `data-education-suggest="university|group|target"` ile bağlayın; `target` alanının formu güncel sınavı belirtmelidir.
+
+13 Aralık 2026 öneri güncellemesi (`v15`, Worker `a089602a-0f14-4d2d-8920-2067dfc86e97`): 46 test geçti. Yerel tarayıcıda ilk harf, Türkçe/aksansız yazım, klavye ve dokunma seçimi, boş/sonuçsuz arama, öğrenci hedef kaydı ve ortak yönetici alanı bağlamı kontrol edildi. Canlı `node scripts/check-target-suggestions.cjs https://yks-yolu.yks-yolu.workers.dev` kontrolü üniversite/bölüm önerilerini, birleşik hedef kaydını, LGS'de önerilerin kapanmasını ve 320/390 px ile masaüstü görünümünü doğruladı. PWA çevrimdışı kullanım ve güncelleme akışı geçti. Gerçek öğrenci kaydı değiştirilmedi.
+
 ## Kaynak ve hesaplama
 
 Kaynak: [YÖK Atlas](https://yokatlas.yok.gov.tr/). Güncel uygulamasının kullandığı herkese açık JSON uçları: `/api/tercih-kilavuz/universiteler`, `/api/tercih-kilavuz/universite-programlar`, `/api/tercih-kilavuz/search`, `/api/netler/search`. Worker sadece bu sabit kaynaklara istek yapar. Öğrencinin e-postası, denemeleri, soru notları veya görselleri dış kaynağa gönderilmez. Sorgular program kodu veya herkese açık üniversite/bölüm kimlikleridir.

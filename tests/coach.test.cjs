@@ -39,6 +39,7 @@ test('backend validates target and AYT score types while accepting legacy exams'
  assert.doesNotThrow(()=>validateDocument('coach','main',{programCode:'102210277'}));assert.throws(()=>validateDocument('coach','main',{programCode:'bad'}));assert.throws(()=>validateDocument('coach','main',{programCode:'102210277',reference:90}));
  const row={id:'e1',exam:'yks',type:'AYT',title:'Deneme',date:Y.day(),correct:40,wrong:20,blank:20};
  assert.doesNotThrow(()=>validateDocument('exams','e1',row));assert.doesNotThrow(()=>validateDocument('exams','e1',{...row,scoreType:'SAY'}));assert.throws(()=>validateDocument('exams','e1',{...row,scoreType:'DİL'}));
+ const profile=S.documents(Y.initial()).get(S.key('profile','main'));profile.tracks.yks.target='Ü'.repeat(240);assert.doesNotThrow(()=>validateDocument('profile','main',profile));profile.tracks.yks.target+='x';assert.throws(()=>validateDocument('profile','main',profile));
 });
 test('official proxy rejects redirects and uses a Worker-compatible manual redirect mode',async()=>{
  const {handleCoach}=await import('../worker/coach.mjs');let calls=0;

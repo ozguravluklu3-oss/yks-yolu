@@ -28,7 +28,7 @@ export function validateDocument(c,id,value){
  if(c==='profile'){
   if(typeof value.name!=='string'||value.name.length>40||!globalThis.YKS.examKeys.includes(value.exam))throw Error('Geçersiz profil.');
   if(!value.tracks||!value.tracks.yks||!value.tracks.lgs||!value.tracks[value.exam]||Object.keys(value.tracks).some(k=>!globalThis.YKS.examKeys.includes(k)))throw Error('Geçersiz hedefler.');
-  for(const e of Object.keys(value.tracks)){const t=value.tracks[e];if(!t||Object.keys(t).some(k=>!['target','field','minutes'].includes(k))||typeof t.target!=='string'||t.target.length>120||!['sayisal','ea','sozel','dil'].includes(t.field)||!Number.isInteger(t.minutes)||t.minutes<30||t.minutes>600)throw Error('Geçersiz çalışma hedefi.');}
+  for(const e of Object.keys(value.tracks)){const t=value.tracks[e];if(!t||Object.keys(t).some(k=>!['target','field','minutes'].includes(k))||typeof t.target!=='string'||t.target.length>240||!['sayisal','ea','sozel','dil'].includes(t.field)||!Number.isInteger(t.minutes)||t.minutes<30||t.minutes>600)throw Error('Geçersiz çalışma hedefi.');}
  }
  if(c==='appearance'&&!['violet','ocean','forest','sunset','coffee','night'].includes(value.theme))throw Error('Geçersiz tema.');
  if(c==='topics'&&![0,1,2].includes(value.status))throw Error('Geçersiz konu durumu.');

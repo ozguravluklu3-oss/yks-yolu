@@ -2,6 +2,8 @@
 
 13 Aralık 2026 Koçum güncellemesi: 46 birim/SQLite testi, resmî veri bağlantısı, mobil/masaüstü arayüzü, PWA ve canlı iki tarayıcıda yenilemeden güncelleme geçti. Kapsam, kaynaklar ve sınırlar: [COACH.md](COACH.md).
 
+Aynı tarihli `v15` eklemesi: tüm üniversite/bölüm hedef alanlarına ilk harften öneriler eklendi; 46 test, tarayıcıda alan seçimi/hedef kaydı ve canlı 320/390 px/masaüstü kontrolü geçti. Ayrıntılar aynı rehberdedir.
+
 1 Aralık 2026 bursluluk (İOKBS) güncellemesi ve gerçek konu listesi düzeltmesi: son sürümde 39 test, mobil/masaüstü konu takibi, PWA ve canlı eşitleme geçti. Ayrıntılar ve ilk sürümün yönetici kontrolleri için [bursluluk raporuna](SCHOLARSHIP.md) bakın.
 
 30 Kasım 2026 tema açılışı ve mobil logo güncellemesi (`v11`): 32 birim/SQLite testi geçti. Mobil tarayıcıda uygulama betiği ve hesap yanıtı bekletilerek koyu temanın korunması ve uzak tema değişikliğinin kaydedilmesi doğrulandı. PWA kurulum koşulları, 7 çevrimdışı sayfa, kayıt koruma ve kullanıcı onaylı güncelleme geçti. Android cihazda işletim sistemi simgesinin yenilenmesi fiziksel cihazda doğrulanmadı; bunu Chrome yönetir. Boş yerel `style.css` korunarak paket, canlı yayınla özeti eşleşen HEAD stil dosyasıyla ayrı dizinde hazırlandı.

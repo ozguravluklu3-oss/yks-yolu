@@ -37,7 +37,7 @@ function analysis(state){
 }
 function html(state){
  if(state.profile.exam!=='yks')return '<div class="heading"><div><h1>Koçum</h1><p class="muted">Üniversite ve bölüm hedefine giden yol.</p></div></div>'+panel('YKS hedefinle devam et','<p>Üniversite karşılaştırması YKS denemelerini kullanır. Ayarlar’dan YKS hazırlığını seçerek Koçum’u açabilirsin.</p><a class="button primary" href="#ayarlar">Sınav ayarlarını aç</a>');
- return '<div class="heading"><div><p class="eyebrow">HEDEFİNE GÖRE ÇALIŞ</p><h1>Koçum</h1><p class="muted">Hedefini araştır, net gelişimini gör, sıradaki çalışma adımını seç.</p></div></div>'+panel('Üniversite ve bölümünü seç','<form id="coach-target-form"><label for="coach-university-search">Üniversite ara</label><input id="coach-university-search" type="search" placeholder="Üniversite adını yaz"><label for="coach-university">Üniversite</label><select id="coach-university" required disabled><option value="">Liste yükleniyor…</option></select><label for="coach-group-search">Bölüm ara</label><input id="coach-group-search" type="search" placeholder="Bölüm adını yaz"><label for="coach-group">Bölüm</label><select id="coach-group" required disabled><option value="">Liste yükleniyor…</option></select><button type="button" class="button" id="coach-find">Programları bul</button><label for="coach-program">Program, öğretim dili ve burs seçeneği</label><select id="coach-program" required><option value="">Önce üniversite ve bölümünü seç</option></select><p class="form-hint">Aynı bölümün dil ve burs seçeneklerinin program kodları farklı olabilir.</p><p id="coach-status" role="status" class="form-hint"></p><button type="submit" class="button primary">Hedefimi kaydet</button> <button type="button" class="button" id="coach-refresh">Güncel veriyi getir</button></form>')+'<div id="coach-analysis">'+analysis(state)+'</div>';
+ return '<div class="heading"><div><p class="eyebrow">HEDEFİNE GÖRE ÇALIŞ</p><h1>Koçum</h1><p class="muted">Hedefini araştır, net gelişimini gör, sıradaki çalışma adımını seç.</p></div></div>'+panel('Üniversite ve bölümünü seç','<form id="coach-target-form"><label for="coach-university-search">Üniversite ara</label><input id="coach-university-search" type="search" autocomplete="off" data-education-suggest="university" placeholder="Üniversite adını yaz"><label for="coach-university">Üniversite</label><select id="coach-university" required disabled><option value="">Liste yükleniyor…</option></select><label for="coach-group-search">Bölüm ara</label><input id="coach-group-search" data-education-suggest="group" type="search" placeholder="Bölüm adını yaz"><label for="coach-group">Bölüm</label><select id="coach-group" required disabled><option value="">Liste yükleniyor…</option></select><button type="button" class="button" id="coach-find">Programları bul</button><label for="coach-program">Program, öğretim dili ve burs seçeneği</label><select id="coach-program" required><option value="">Önce üniversite ve bölümünü seç</option></select><p class="form-hint">Aynı bölümün dil ve burs seçeneklerinin program kodları farklı olabilir.</p><p id="coach-status" role="status" class="form-hint"></p><button type="submit" class="button primary">Hedefimi kaydet</button> <button type="button" class="button" id="coach-refresh">Güncel veriyi getir</button></form>')+'<div id="coach-analysis">'+analysis(state)+'</div>';
 }
 function refresh(state){const node=document.querySelector('#coach-analysis');if(node){node.innerHTML=analysis(state);if(state.coach?.programCode&&reference?.program.code!==state.coach.programCode)loadReference();}}
 function populateTarget(){
@@ -54,14 +54,15 @@ async function loadReference(force=false){
  finally{if(turn===generation)loadingCode='';}
 }
 function options(select,items,selected){select.innerHTML='<option value="">Seç…</option>'+items.map(item=>'<option value="'+item.id+'" '+(String(selected)===String(item.id)?'selected':'')+'>'+esc(item.name)+'</option>').join('');select.disabled=false;}
+const searchText=value=>value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
 function filterLookup(kind){
  const node=document.querySelector('#coach-'+kind);if(!node||!lookups)return;
- const selected=node.value,search=document.querySelector('#coach-'+kind+'-search').value.toLocaleLowerCase('tr'),items=kind==='university'?lookups.universities:lookups.groups;
- options(node,items.filter(item=>item.name.toLocaleLowerCase('tr').includes(search)||String(item.id)===selected),selected);
+ const selected=node.value,search=searchText(document.querySelector('#coach-'+kind+'-search').value),items=kind==='university'?lookups.universities:lookups.groups;
+ options(node,items.filter(item=>search.split(/\s+/).every(term=>searchText(item.name).includes(term))||String(item.id)===selected),selected);
 }
 async function mount(value){
  bridge=value;if(!document.querySelector('#coach-target-form'))return;draft=false;anchor=structuredClone(current().coach||{programCode:''});
- try{lookups ||=await request('lookups');if(!document.querySelector('#coach-target-form'))return;filterLookup('university');filterLookup('group');}
+ try{lookups ||=await window.YKSTargetSuggestions.lookups();if(!document.querySelector('#coach-target-form'))return;filterLookup('university');filterLookup('group');}
  catch(error){status(error.message);}
  populateTarget();loadReference();
 }

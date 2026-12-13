@@ -28,6 +28,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 | `index.html`, `app.js` | Öğrenci ekranları, gezinme, formlar ve uygulama içi onaylar. |
 | `core.js` | YKS/LGS katalogları, veri yükseltme, hedefler, plan, net hesabı ve sayaç kuralları. |
 | `coach.js`, `coach-core.js`, `worker/coach.mjs` | Koçum arayüzü, deneme/konu analizi ve resmî YÖK Atlas veri bağlantısı. [COACH.md](COACH.md) veri sınırlarını ve doğrulama adımlarını açıklar. |
+| `target-suggestions.js` | Koçum, YKS profil hedefi ve yönetici hedef alanlarındaki ortak üniversite/bölüm önerileri. |
 | `sync-core.js` | Sunucu ve tarayıcının paylaştığı belge dönüşümü, alan bazlı fark ve çakışma işlemleri. |
 | `cloud.js` | Hesap arayüzü, IndexedDB kopyası/kuyruğu, bağlantı ve eski site aktarımı. |
 | `admin.js` | Öğrenci yönetimi; incelenen öğrenci verileri yalnızca ekran belleğinde tutulur. |
