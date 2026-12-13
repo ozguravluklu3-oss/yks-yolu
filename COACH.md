@@ -1,0 +1,42 @@
+# Koçum
+
+Koçum, YKS öğrencisinin üniversite ve program hedefini resmî YÖK Atlas verileriyle karşılaştırır. Masaüstü ve mobil menüde ayrı `#kocum` bölümü vardır. LGS/İOKBS ekranında YKS hazırlığına geçiş bağlantısı gösterilir.
+
+Üniversite ve bölüm aranır; dil, fakülte, burs ve program kodu dikkate alınarak tam program seçilir. Hedef hesapla eşitlenir. Mevcut serbest metin profil hedefi korunur; yapılandırılmış program seçimi Koçum içinde yapılır.
+
+## Kaynak ve hesaplama
+
+Kaynak: [YÖK Atlas](https://yokatlas.yok.gov.tr/). Güncel uygulamasının kullandığı herkese açık JSON uçları: `/api/tercih-kilavuz/universiteler`, `/api/tercih-kilavuz/universite-programlar`, `/api/tercih-kilavuz/search`, `/api/netler/search`. Worker sadece bu sabit kaynaklara istek yapar. Öğrencinin e-postası, denemeleri, soru notları veya görselleri dış kaynağa gönderilmez. Sorgular program kodu veya herkese açık üniversite/bölüm kimlikleridir.
+
+`worker/coach.mjs` yanıtları asgari program alanlarına indirger. Kaynak verileri çalışan Worker belleğinde en fazla 30 dakika tutulur; sorgu zamanı arayüzde ayrıca yazılır. Kalıcı veritabanı veya yeni dış hizmet anahtarı gerekmez. Taban sıra/puan yılı ile net verisinin yılları ayrı gösterilir. Doğrulanan örnek yanıtta program bilgisi 2026, netler 2025/2024/2023'tür; bu yıllar kodda sabitlenmez.
+
+Aralık, seçilen **aynı programın** son en fazla üç yayımlanmış yılında son yerleşen adayların ilgili test toplamlarının en küçüğü/en büyüğüdür. Eksik ders neti olan yılın test toplamı hesaplanmaz. Eksik veri sıfıra çevrilmez. Bir yıllık veri varsa alt/üst sınır aynıdır. Bu bir istatistiksel güven aralığı veya kesin kazanma sınırı değildir. OBP ve geçmiş başarı sırası ayrıca görünür; öğrenciye sahte yerleştirme puanı veya kazanma olasılığı verilmez.
+
+Öğrencinin testlere göre son denemesi, son en fazla üç deneme ortalaması, en iyi neti ve tüm deneme geçmişi gösterilir. TYT ve AYT/YDT ayrı tutulur. Fark, referans alt/üst sınırından öğrencinin netinin çıkarılması ve negatif farkın sıfırlanmasıdır. Yeni AYT kayıtları SAY/EA/SÖZ puan türü taşır. Eski AYT kayıtları öğrenci Koçum'da türünü belirtince karşılaştırmaya katılır; farklı türler karıştırılmaz. Aynı tarihte saat içermeyen eski denemeler kayıt kimliğiyle kararlı biçimde sıralanır.
+
+Konu önerileri hedefin puan türüne uygun, tamamlanmamış konulardan seçilir. Son 30 günlük ders soru kayıtlarındaki yanlış/boş oranı, bekleyen yanlış defteri kayıtları ve konu durumu kullanılır. Başlıkla doğrudan eşleşen yanlışlar ayrıca belirtilir. Kayıt yoksa önerinin yalnızca konu durumuna dayandığı yazılır. Toplam deneme netinden belirli bir ders veya konu hatası tahmin edilmez. Gelişim grafiği son 10 denemeyi, açılır tablo tüm uygun denemeleri gösterir.
+
+## Veri ve güvenlik
+
+`coach` yeni bir tekil belge türüdür: `{programCode:''}` veya 9 haneli resmî program kodu. `exams.scoreType` isteğe bağlıdır; eski kayıtlar geçerlidir. `sync-core.js` eski önbellekte olmayan Koçum ayarını boş hedefle tamamlar. Alan bazlı çakışma ve hesap yalıtımı korunur; SQL geçişi gerekmez. Açık Koçum seçim taslağı uzak güncellemeyle sıfırlanmaz; analiz alanı güncel öğrenci kayıtlarıyla yenilenir.
+
+`/api/coach/*` sadece okuma amaçlı, herkese açık program metadatası sunar. Öğrenci hesap API'lerinin yetki kontrolleri aynıdır. Kaynak URL kullanıcıdan alınmaz; kimlikler doğrulanır, istek süresi sınırlanır ve dış yönlendirmeler reddedilir. Yanlış kaynak yanıtında net uydurmak yerine hata gösterilir. API yanıtları Service Worker önbelleğine alınmaz; kendi deneme kayıtları mevcut çevrimdışı depolamada korunur.
+
+## Kontrol
+
+`node --test tests/coach.test.cjs` hesapları, puan türü yalıtımını, geçmiş kayıtlarla uyumu, eksik verileri, hedef birleştirmesini ve kaynak adresi kısıtlamasını kontrol eder. Gerçek kaynak yanıtından alınan test verileriyle tarayıcıda hedef seçimi, eski AYT sınıflandırması, yeni puan türü kaydı, 320/390 px ve masaüstü, altı tema ve yeniden açılış kontrol edilir. Canlı doğrulamada sadece geçici test hesapları kullanılmalıdır.
+
+13 Aralık 2026 doğrulaması: 46 birim/SQLite testi geçti. Yerel tarayıcıda resmî yanıt örneğiyle hedef seçimi, doğru yıl ve net farkı, eski AYT türünü işaretleme, puan türü içeren yeni deneme, yeniden açılış, 320/390 px ve masaüstü ile altı tema geçti. PWA kurulum koşulları, yedi mevcut bölümün çevrimdışı açılışı, kayıt koruma ve kullanıcı onaylı güncelleme geçti.
+
+Canlı komutlar:
+
+```sh
+node scripts/check-coach.mjs https://yks-yolu.yks-yolu.workers.dev
+node scripts/check-coach-browser.cjs https://yks-yolu.yks-yolu.workers.dev
+```
+
+İlk kontrol gerçek resmî üniversite/program listesini, net yıllarını, geçersiz istek reddini, iki oturumun hedef/deneme birleşimini ve D1 kalıcılığını doğruladı. İkinci kontrol hedefin, denemenin ve soru kaydına dayalı konu önceliğinin iki açık tarayıcıda yenilemeden değişmesini doğruladı. İki kontrolün geçici hesapları kaldırıldı.
+
+Cloudflare'ın bu uyumluluk tarihinde `redirect:'error'` seçeneği ek bayrak ister; kaynak bağlantısı `redirect:'manual'` kullanır ve yönlendirme yanıtlarını takip etmeden reddeder. Bu davranış için regresyon testi vardır. Kaynak bağlantı hatasının yalnızca türü ve kısa teknik mesajı loglanır.
+
+Yayın paketi `v14`, Worker sürümü `ca8c3070-feca-4a34-a801-dfae4ff8fe3f`. Boş yerel `style.css` değiştirilmedi; test/yayın paketi ayrı dizinde canlı yayınla özeti eşleşen HEAD stil dosyasıyla hazırlandı. SQL şeması, gizli anahtarlar ve gerçek öğrenci kayıtları değiştirilmedi.

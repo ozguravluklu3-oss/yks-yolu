@@ -27,6 +27,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 | --- | --- |
 | `index.html`, `app.js` | Öğrenci ekranları, gezinme, formlar ve uygulama içi onaylar. |
 | `core.js` | YKS/LGS katalogları, veri yükseltme, hedefler, plan, net hesabı ve sayaç kuralları. |
+| `coach.js`, `coach-core.js`, `worker/coach.mjs` | Koçum arayüzü, deneme/konu analizi ve resmî YÖK Atlas veri bağlantısı. [COACH.md](COACH.md) veri sınırlarını ve doğrulama adımlarını açıklar. |
 | `sync-core.js` | Sunucu ve tarayıcının paylaştığı belge dönüşümü, alan bazlı fark ve çakışma işlemleri. |
 | `cloud.js` | Hesap arayüzü, IndexedDB kopyası/kuyruğu, bağlantı ve eski site aktarımı. |
 | `admin.js` | Öğrenci yönetimi; incelenen öğrenci verileri yalnızca ekran belleğinde tutulur. |
@@ -48,6 +49,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 - LGS tam denemesi altı dersten ve toplam 90 sorudan oluşur; ders sınırları ayrı doğrulanır. LGS netinde üç, YKS netinde dört yanlış bir doğruyu götürür.
 - Yerel hesapsız kayıt anahtarı `yks-yolu-v1`'dir. Hesaplı veriler ve bekleyen işlemler kullanıcı kimliğine göre ayrı IndexedDB alanlarında tutulur. Birini diğerinin üzerine yazma.
 - Eşitlemeyi tüm veri dosyasını son yazan kazanır biçimine dönüştürme. Farklı alanlar birleşmeli, aynı alandaki çakışma açıkça ele alınmalı; aynı işlem tekrar gönderildiğinde iki kez uygulanmamalı.
+- Koçum hedefi `coach/main.programCode` ile eşitlenir; resmî referans netleri öğrenci ayarlarından kabul edilmez. AYT karşılaştırması yalnızca eşleşen `scoreType` (SAY/EA/SÖZ) olan denemeleri kullanır. Eski puan türü belirsiz denemeleri otomatik sınıflandırma. Geçmiş netleri kesin giriş eşiği veya kazanma garantisi olarak gösterme.
 - Profilin düz hedef/alan/süre değerleri aktif sınavın `tracks` değerlerinden türetilir. `sync-core.js` belge dönüşümünü ve fark işlemlerini kullan; diğer sınavın hedefini yanlışlıkla değiştirme.
 - Uzak güncellemeler açık formun yazılarını silmemeli. Düzenleme başlangıcı ve güncel sunucu kaydı arasındaki çakışmayı koru.
 - Hesap değişiminde bekleyen işlemler eski sahibinde kalmalı. Okuma/yazma ve bağlantı isteklerinde beklenen hesap ile oturumu eşleştiren kontrolleri koru.

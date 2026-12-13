@@ -1,6 +1,7 @@
 export {AuthService} from './auth.mjs';
 export {SyncRoom} from './room.mjs';
 import {json} from './auth.mjs';
+import {handleCoach} from './coach.mjs';
 const security={
  'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY',
  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
@@ -9,7 +10,9 @@ const security={
 export default {async fetch(request,env){
  const url=new URL(request.url);let response;
  try{
-  if(url.pathname.startsWith('/api/')){
+  if(url.pathname.startsWith('/api/coach/')){
+   response=request.method==='GET'?await handleCoach(url):json({error:'Yöntem desteklenmiyor.'},405);
+  }else if(url.pathname.startsWith('/api/')){
    if(!['GET','POST'].includes(request.method))return json({error:'Yöntem desteklenmiyor.'},405);
    const mutating=request.method==='POST',origin=request.headers.get('Origin');
    if((mutating||url.pathname==='/api/live')&&(origin!==url.origin||mutating&&(request.headers.get('X-YKS-Request')!=='1'||!request.headers.get('Content-Type')?.includes('application/json'))))return json({error:'İstek doğrulanamadı.'},403);

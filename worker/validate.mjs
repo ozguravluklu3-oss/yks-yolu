@@ -1,11 +1,13 @@
 import '../sync-core.js';
 import '../core.js';
 const S=globalThis.YKSSync;
-const allowed={topics:['id','exam','title','subject','status'],tasks:['id','exam','title','subject','date','minutes','done','auto'],exams:['id','exam','title','type','date','correct','wrong','blank','sections'],questions:['id','exam','subject','date','correct','wrong','blank'],notes:['id','exam','title','subject','question','solution','review','image','done'],sessions:['id','exam','date','minutes'],profile:['name','exam','tracks'],appearance:['theme'],timer:['focus','break','mode','remaining','end','running','exam'],catalogs:['lgs','iokbs','iokbsTopics']};
+const allowed={topics:['id','exam','title','subject','status'],tasks:['id','exam','title','subject','date','minutes','done','auto'],exams:['id','exam','title','type','date','correct','wrong','blank','sections','scoreType'],questions:['id','exam','subject','date','correct','wrong','blank'],notes:['id','exam','title','subject','question','solution','review','image','done'],sessions:['id','exam','date','minutes'],coach:['programCode'],profile:['name','exam','tracks'],appearance:['theme'],timer:['focus','break','mode','remaining','end','running','exam'],catalogs:['lgs','iokbs','iokbsTopics']};
 function safe(value,depth=0){if(depth>8)throw Error('Kayıt çok karmaşık.');if(value&&typeof value==='object'){for(const [k,v] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Geçersiz alan.');safe(v,depth+1);}}else if(typeof value==='number'&&!Number.isFinite(value))throw Error('Geçersiz sayı.');}
 export function validateDocument(c,id,value){
  if(value===null){if(S.singles.includes(c))throw Error('Ayarlar silinemez.');return;}
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed[c].includes(k)))throw Error('Geçersiz kayıt alanı.');
+ if(c==='coach'&&(typeof value.programCode!=='string'||value.programCode!==''&&!/^\d{9}$/.test(value.programCode)))throw Error('Geçersiz Koçum hedefi.');
+ if(c==='exams'&&value.scoreType!==undefined&&(value.type!=='AYT'||!['SAY','EA','SÖZ'].includes(value.scoreType)))throw Error('Geçersiz AYT puan türü.');
  safe(value);if(S.arrays.includes(c)&&value.id!==id)throw Error('Kayıt kimliği uyuşmuyor.');
  const strings={topics:['title','subject'],tasks:['title','subject','date'],exams:['title','type','date'],questions:['subject','date'],notes:['title','subject','question','review'],sessions:['date']}[c]||[];
  for(const k of strings)if(typeof value[k]!=='string'||k!=='question'&&!value[k].trim())throw Error('Kayıt alanları eksik veya geçersiz.');

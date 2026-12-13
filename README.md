@@ -11,6 +11,7 @@ Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri
 [Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)
 
 - YKS veya LGS hedefine ve günlük süreye göre çalışma planı.
+- Ayrı **Koçum** bölümü: canlı YÖK Atlas üniversite/program seçimi, kaynak ve yıl bilgisiyle geçmiş yerleşen net aralığı, öğrencinin son/ortalama/en iyi neti, tüm denemeleri ve kayıtlara dayalı konu öncelikleri. Ayrıntılar: [COACH.md](COACH.md).
 - Bursluluk (İOKBS) seçildiğinde 5, 6, 7, 8, hazırlık, 9, 10 ve 11. sınıf seçimi; sınıfa özel dersler, ayrı hedefler, kayıtlar ve plan. Ayarlar → Hazırlandığım sınav → Bursluluk → Sınıfım → Ayarları kaydet.
 - Ders başlıklarına dokunarak açılan TYT, AYT, YDT ve 8. sınıf LGS konu takibi.
 - Soru kayıtları, deneme net hesabı ve gelişim grafiği.

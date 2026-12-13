@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const arrays=['topics','tasks','exams','questions','notes','sessions'];
-const singles=['profile','appearance','timer','catalogs'];
+const singles=['profile','appearance','timer','catalogs','coach'];
 const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function equal(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;const ak=Object.keys(a),bk=Object.keys(b);return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));}
@@ -10,11 +10,11 @@ const key=(collection,id)=>JSON.stringify([collection,id]);
 function documents(state){
  const docs=new Map();
  for(const c of arrays)for(const record of state[c]||[])docs.set(key(c,record.id),clone(record));
- for(const c of singles){let value=clone(state[c]);if(c==='profile'){const exam=value.exam||'yks';value={name:value.name,exam,tracks:{...value.tracks,[exam]:{target:value.target,field:value.field,minutes:value.minutes}}};}docs.set(key(c,'main'),value);}
+ for(const c of singles){let value=clone(c==='coach'?(state.coach||{programCode:''}):state[c]);if(c==='profile'){const exam=value.exam||'yks';value={name:value.name,exam,tracks:{...value.tracks,[exam]:{target:value.target,field:value.field,minutes:value.minutes}}};}docs.set(key(c,'main'),value);}
  return docs;
 }
 function materialize(docs,base){
- const result=clone(base);for(const c of arrays)result[c]=[];
+ const result=clone(base);result.coach ||= {programCode:''};for(const c of arrays)result[c]=[];
  for(const [k,value] of docs){const [c]=JSON.parse(k);if(value===null)continue;if(arrays.includes(c))result[c].push(clone(value));else if(singles.includes(c))result[c]=clone(value);}
  result.profile={...result.profile,...result.profile.tracks[result.profile.exam]};return result;
 }
