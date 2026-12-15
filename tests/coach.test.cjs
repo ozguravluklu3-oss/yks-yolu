@@ -1,5 +1,21 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 require('../core.js');const Y=globalThis.YKS,C=require('../coach-core.js'),S=require('../sync-core.js');
+test('direct nets preserve zero/negative results, separate fields and identify the larger normalized gap',()=>{
+ const state=Y.initial(),entry=(id,scoreType,tyt,advanced,recordedAt)=>({id,date:Y.day(),recordedAt,tyt,advanced,scoreType});
+ state.coachNets=[entry('say','SAY',70,20,1),entry('ea','EA',80,60,2)];
+ const a=C.netAdvice(state,'SAY',{tyt:{min:100,max:110},advanced:{min:60,max:70}});
+ assert.equal(a.records.tyt.tyt,80);assert.equal(a.records.advanced.advanced,20);assert.equal(a.focus,'AYT');assert.equal(a.tyt.low,20);assert.equal(a.advanced.high,50);assert.ok(a.topics.every(t=>t.subject.startsWith('AYT ')));
+ state.coachNets.push(entry('zero','SAY',0,-1,3));assert.equal(C.netHistory(state,'SAY').tyt.tyt,0);assert.equal(C.netAdvice(state,'SAY',null).tyt,null);
+ assert.notEqual(C.motivation(0),C.motivation(1));
+});
+test('direct net entries merge across devices and validate server-side without fake exam counts',async()=>{
+ const {validateDocument}=await import('../worker/validate.mjs'),base=Y.initial(),one=structuredClone(base),two=structuredClone(base);
+ const row={id:'n1',date:Y.day(),recordedAt:Date.now(),tyt:65.5,advanced:32.25,scoreType:'SAY'};
+ one.coachNets.push(row);two.coachNets.push({...row,id:'n2',tyt:66});
+ const merged=S.apply(S.apply(S.documents(base),S.diff(base,one)).docs,S.diff(base,two));assert.equal(merged.conflicts.length,0);assert.equal(S.materialize(merged.docs,base).coachNets.length,2);
+ assert.doesNotThrow(()=>validateDocument('coachNets','n1',row));for(const patch of [{tyt:121},{advanced:81},{tyt:NaN},{scoreType:'bad'},{reference:100},{scoreType:'TYT'}])assert.throws(()=>validateDocument('coachNets','n1',{...row,...patch}));
+ assert.doesNotThrow(()=>validateDocument('coachNets','n1',{...row,scoreType:'TYT',advanced:null}));
+});
 test('coach separates score types, excludes unknown AYT and future or other exam records',()=>{
  const state=Y.initial(),day=Y.day();
  state.exams=[{id:'1',type:'AYT',exam:'yks',scoreType:'SAY',date:Y.shift(day,-2),correct:40,wrong:8},{id:'2',type:'AYT',scoreType:'SAY',date:day,correct:50,wrong:4},{id:'3',type:'AYT',date:day,correct:70,wrong:0},{id:'4',type:'AYT',scoreType:'EA',date:day,correct:70,wrong:0},{id:'5',exam:'lgs',type:'AYT',scoreType:'SAY',date:day,correct:70,wrong:0},{id:'6',type:'AYT',scoreType:'SAY',date:Y.shift(day,1),correct:70,wrong:0}];

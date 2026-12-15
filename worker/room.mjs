@@ -1,4 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
+import '../curriculum-data.js';
 import '../core.js';
 import '../sync-core.js';
 import {validateOperation,validateDocument} from './validate.mjs';

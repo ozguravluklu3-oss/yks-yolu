@@ -18,8 +18,13 @@ try{
  await ok(a.request('auth/sign-up/email',{name:'Koçum test',email,password}));registered=true;await ok(b.request('auth/sign-in/email',{email,password}));
  const state=(await ok(a.request('state'))).state,one=structuredClone(state),two=structuredClone(state);
  one.coach={programCode:'102210277'};two.exams.push({id:randomUUID(),exam:'yks',type:'AYT',scoreType:'SAY',title:'Koçum denemesi',date:Y.day(),correct:50,wrong:4,blank:26});
+ one.coachNets.push({id:randomUUID(),date:Y.day(),recordedAt:Date.now(),tyt:65.5,advanced:20.25,scoreType:'SAY'});
+ two.coachNets.push({id:randomUUID(),date:Y.day(),recordedAt:Date.now(),tyt:70,advanced:30,scoreType:'SAY'});
+ const topic=one.topics.find(t=>t.source);assert.ok(topic);topic.status=2;
  await Promise.all([ok(a.request('sync',{id:randomUUID(),changes:S.diff(state,one)})),ok(b.request('sync',{id:randomUUID(),changes:S.diff(state,two)}))]);
  const saved=(await ok(b.request('state'))).state;assert.equal(saved.coach.programCode,'102210277');assert.equal(saved.exams.at(-1).scoreType,'SAY');
+ assert.equal(saved.coachNets.length,2);assert.equal(saved.topics.find(t=>t.id===topic.id).status,2);
+ const badNet=structuredClone(saved);badNet.coachNets[0].tyt=121;assert.equal((await a.request('sync',{id:randomUUID(),changes:S.diff(saved,badNet)})).status,400);
  const invalid=structuredClone(saved);invalid.coach={programCode:'102210277',guaranteedNet:100};assert.equal((await a.request('sync',{id:randomUUID(),changes:S.diff(saved,invalid)})).status,400);
- console.log('PASS: live official lookups, exact program and real-year references; invalid input/method rejection; two-device coach/exam merge and D1 persistence; forged reference fields rejected.');
+ console.log('PASS: live official lookups and exact references; concurrent direct-net entries and sourced-topic progress persisted in D1; invalid nets and forged references rejected.');
 }finally{if(registered){await ok(a.request('auth/sign-in/email',{email,password}));await ok(a.request('auth/delete-user',{password}));console.log('PASS: temporary Koçum test account removed.');}}

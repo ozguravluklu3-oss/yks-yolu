@@ -1,7 +1,7 @@
 /* Shared, deterministic record and field merge protocol. No network or storage. */
 (function(root){
 'use strict';
-const arrays=['topics','tasks','exams','questions','notes','sessions'];
+const arrays=['topics','tasks','exams','questions','notes','sessions','coachNets'];
 const singles=['profile','appearance','timer','catalogs','coach'];
 const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);

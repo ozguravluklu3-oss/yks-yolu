@@ -1,6 +1,9 @@
 /* YKS Yolu: tarayıcıdan bağımsız veri ve hesaplama kuralları. */
 (function(root) {
 'use strict';
+if(typeof module==='object'&&!root.YKSCurriculum)require('./curriculum-data.js');
+const mebTopics=()=>structuredClone(root.YKSCurriculum?.items||[]);
+
 const day = (date = new Date()) => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 const shift = (date, n) => { const d = new Date(date+'T12:00:00+03:00'); d.setUTCDate(d.getUTCDate()+n); return day(d); };
 const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -113,7 +116,7 @@ for(const exam of scholarshipExams){
 const defaultTracks={yks:{target:'',field:'sayisal',minutes:180},lgs:{target:'',field:'sayisal',minutes:90},...Object.fromEntries(scholarshipExams.map(exam=>[exam,{target:'',field:'sayisal',minutes:90}]))};
 const examKeys=Object.keys(defaultTracks);
 function initial() {
- return {version:1,catalogs:{lgs:true,iokbs:true,iokbsTopics:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},coach:{programCode:''},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+(subject.startsWith('İOKBS ')?'-iokbs-topics-':'-')+i,subject,title,status:0}))),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
+ return {version:1,coachNets:[],catalogs:{lgs:true,iokbs:true,iokbsTopics:true,meb2026:true},profile:{name:'',exam:'yks',...defaultTracks.yks,tracks:structuredClone(defaultTracks)},appearance:{theme:'violet'},coach:{programCode:''},topics:Object.entries(subjects).flatMap(([subject,topics])=>topics.map((title,i)=>({id:subject+(subject.startsWith('İOKBS ')?'-iokbs-topics-':'-')+i,subject,title,status:0}))).concat(mebTopics()),tasks:[],exams:[],questions:[],notes:[],sessions:[],timer:{focus:25,break:5,mode:'focus',remaining:1500,end:null,running:false,exam:'yks'},created:day()};
 }
 function recordExam(record){return isScholarship(record.exam)?record.exam:scholarshipExams.find(exam=>record.subject?.startsWith(scholarshipPrefix(exam)))||(record.exam==='lgs'||record.type==='LGS'||record.subject?.startsWith('LGS ')?'lgs':'yks');}
 function upgrade(data){
@@ -141,6 +144,8 @@ function upgrade(data){
   state.topics.push(...base.topics.filter(t=>isScholarship(recordExam(t))&&!ids.has(t.id)));
   state.catalogs.iokbsTopics=true;
  }
+ if(!state.catalogs.meb2026){const ids=new Set(state.topics.map(t=>t.id));state.topics.push(...mebTopics().filter(t=>!ids.has(t.id)));state.catalogs.meb2026=true;}
+ state.coachNets=Array.isArray(state.coachNets)?state.coachNets:[];
  return state;
 }
 function profileForExam(profile,exam){

@@ -54,7 +54,7 @@ test('scholarship courses contain real topics and use new IDs separate from the 
  const state=Y.initial(),generic=['Konu çalışması','Soru çözümü','Yanlışları tekrar et'];
  for(const exam of Y.scholarshipExams){
   const topics=state.topics.filter(t=>Y.recordExam(t)===exam);
-  assert.ok(topics.length>=25,exam);assert.ok(topics.every(t=>!generic.includes(t.title)&&t.id.includes('-iokbs-topics-')));
+  assert.ok(topics.length>=25,exam);assert.ok(topics.every(t=>!generic.includes(t.title)&&(t.id.includes('-iokbs-topics-')||t.id.startsWith('meb-2026-'))));
  }
  assert.equal(new Set(state.topics.map(t=>t.id)).size,state.topics.length);
  assert.ok(Y.subjects['İOKBS 5. sınıf Matematik'].includes('Çok basamaklı doğal sayılar'));

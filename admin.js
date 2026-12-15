@@ -3,7 +3,7 @@
 'use strict';
 const S=YKSSync,Y=YKS,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={profile:'Profil ve hedef',tasks:'Görevler',topics:'Konular',questions:'Soru kayıtları',exams:'Denemeler',notes:'Yanlış defteri',sessions:'Odak kayıtları',appearance:'Görünüm',timer:'Sayaç',catalogs:'Konu listesi'};
+const labels={coachNets:'Güncel netler',profile:'Profil ve hedef',tasks:'Görevler',topics:'Konular',questions:'Soru kayıtları',exams:'Denemeler',notes:'Yanlış defteri',sessions:'Odak kayıtları',appearance:'Görünüm',timer:'Sayaç',catalogs:'Konu listesi'};
 const sections=[['summary','Özet ve hedef'],['tasks','Görevler'],['topics','Konular'],['results','Soru ve denemeler'],['notes','Yanlış defteri'],['sessions','Odak kayıtları'],['account','Hesap']];
 let epoch=0,active=false,mode='students',page=1,query='',exam='all',status='all',selected=null,study=null,revision=0,tab='summary',scope='yks',subject='',draft=false,editing=null,busy=false,polling=false,lastRefresh=0;
 let searchTimer=null,pollTimer=null,listRequest=0;

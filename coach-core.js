@@ -35,6 +35,26 @@ function recommendations(state,scoreType){
  }).sort((a,b)=>b.score-a.score||a.subject.localeCompare(b.subject,'tr')||a.id.localeCompare(b.id));
  const used=new Map();return ranked.filter(t=>{const n=used.get(t.subject)||0;if(n>=2)return false;used.set(t.subject,n+1);return true;}).slice(0,6);
 }
-root.YKSCoachCore={history,comparison,recommendations,fields};
+function netHistory(state,scoreType){
+ const rows=(state.coachNets||[]).filter(r=>r.date<=root.YKS.day()).slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.id.localeCompare(b.id));
+ return {rows,tyt:rows.at(-1)||null,advanced:rows.filter(r=>r.scoreType===scoreType&&r.advanced!==null).at(-1)||null};
+}
+function netAdvice(state,scoreType,reference){
+ const records=netHistory(state,scoreType),gap=(value,range)=>value===undefined||!range?null:{low:Math.max(0,range.min-value),high:Math.max(0,range.max-value)};
+ const tyt=gap(records.tyt?.tyt,reference?.tyt),advanced=scoreType==='TYT'?null:gap(records.advanced?.advanced,reference?.advanced);
+ let focus='balanced',message='Hedef programını seçip güncel netlerini kaydet; karşılaştırmayı resmî geçmiş netlerle yapalım.';
+ if(scoreType==='TYT'&&tyt){focus='TYT';message=tyt.low>0?'Bu hedef için TYT çalışmalarına ağırlık ver.':'TYT referans alt sınırına ulaştın; yanlışlarını azaltıp bu seviyeyi korumaya çalış.';}
+ else if(tyt&&advanced){
+  const t=tyt.low/120,a=advanced.low/80;
+  if(t===0&&a===0)message='Her iki testte de geçmiş referansın alt sınırındasın veya üzerindesin. Düzenli tekrar ve yanlış analiziyle seviyeni koru.';
+  else if(Math.abs(t-a)<.02)message='Test uzunluğuna göre kalan farkların yakın. TYT ve alan çalışmalarını dengeli sürdür.';
+  else{focus=t>a?'TYT':scoreType==='DİL'?'YDT':'AYT';message='Test uzunluğuna göre hedef aralığına kalan farkın '+focus+' tarafında daha büyük. Çalışmanda bu tarafa daha fazla yer ayır; diğer testi de düzenli tekrar et.';}
+ }else if(reference)message='TYT ve hedefinin puan türüne uygun alan netini tamamlayınca hangi tarafa ağırlık vermen gerektiğini karşılaştırabiliriz.';
+ const topics=recommendations(focus==='balanced'?state:{...state,topics:(state.topics||[]).filter(t=>t.subject.startsWith(focus+' '))},scoreType);
+ return {records,tyt,advanced,focus,message,topics};
+}
+const motivationLines=['Bugünkü emeğin, yarın çözeceğin bir sorunun anahtarı olabilir.','Bir netlik ilerleme de ilerlemedir; küçük adımları küçümseme.','Sonucun seni tanımlamaz; bir sonraki çalışma adımını gösterir.','Zorlandığın konu, sabırlı bir tekrarın ardından güçlü yanın olabilir.','Her gün mükemmel olmak zorunda değilsin; yeniden başlamak da bir adımdır.','Hedefine giden yol, bugün yapabileceğin küçük bir çalışmayla ilerler.'];
+const motivation=index=>motivationLines[Math.max(0,index)%motivationLines.length];
+root.YKSCoachCore={history,comparison,recommendations,fields,netHistory,netAdvice,motivation};
 if(typeof module==='object')module.exports=root.YKSCoachCore;
 })(globalThis);

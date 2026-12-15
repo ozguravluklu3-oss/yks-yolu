@@ -8,6 +8,8 @@ Son görüntülenen tema cihazda yalnızca renk tercihi olarak saklanır ve hesa
 
 Codex ve diğer kodlama ajanları için geliştirme, yeni hesaba kurulum ve veri koruma rehberi: [AGENTS.md](AGENTS.md).
 
+Koçum'da güncel TYT ve AYT/YDT netlerini doğrudan kaydedebilir; hedef programın geçmiş net aralığına kalan farkı, çalışma tavsiyeni ve her kayıtta değişen kısa motivasyon sözünü görebilirsin. Konu takibi MEB 2026 belgelerinden ayrıntılı başlık/kazanımlarla genişletilmiştir; kaynak yılı, sonraki kapsam sınırı ve veri koruma kuralları [konu rehberinde](CURRICULUM.md) açıklanır.
+
 [Hesaplı web uygulamasını aç](https://yks-yolu.yks-yolu.workers.dev/yks-yolu/)
 
 - YKS veya LGS hedefine ve günlük süreye göre çalışma planı.

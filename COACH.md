@@ -1,5 +1,11 @@
 # Koçum
 
+15 Aralık 2026: **Güncel netlerim** bölümüne deneme oluşturmadan ayrı TYT ve AYT/YDT neti girilebilir. Her kayıt `coachNets` koleksiyonunda bağımsız kimlikle saklanır, cihazlar arasında birleştirilir ve geçmiş listesinde görünür. Eski denemeler değiştirilmez. Kaydetme sonrası uygulama içi tavsiye penceresi hedefin geçmiş alt/üst net aralığına kalan farkı, çalışma yönünü, kayıtlara dayalı konu önceliklerini ve her kayıtta değişen kısa bir motivasyon cümlesini gösterir.
+
+TYT için en son güncel kayıt, alan için yalnızca hedefle eşleşen SAY/EA/SÖZ/DİL kaydı kullanılır. Sıfır ve negatif netler kaybolmaz; TYT -30–120, alan -20–80 aralığında sonlu sayılar sunucuda doğrulanır. Çalışma yönü, alt sınıra kalan farkın test uzunluğuna bölünmesiyle (TYT 120, alan 80) karşılaştırılır; yakın farklarda dengeli çalışma önerilir. Bu yöntem puan katsayısı veya kazanma olasılığı değildir. Ders önerileri yalnız netten türetilmez; konu durumu, soru yanlış/boş kayıtları ve yanlış defteri kullanılır. Veri yoksa önerinin konu durumuna dayandığı yazılır.
+
+`node scripts/check-coach-nets.cjs <adres>` doğrudan giriş, fark/tavsiye, motivasyon, geçmiş, sınırlar, taslak koruma ve temaları kontrol eder. `check-coach.mjs` ve `check-coach-browser.cjs` geçici hesaplarda eşzamanlı/çevrimdışı net kayıtlarının birleştirilmesini de doğrular. MEB konu güncellemesi için [CURRICULUM.md](CURRICULUM.md) kullanılır.
+
 Koçum, YKS öğrencisinin üniversite ve program hedefini resmî YÖK Atlas verileriyle karşılaştırır. Masaüstü ve mobil menüde ayrı `#kocum` bölümü vardır. LGS/İOKBS ekranında YKS hazırlığına geçiş bağlantısı gösterilir.
 
 Üniversite ve bölüm aranır; dil, fakülte, burs ve program kodu dikkate alınarak tam program seçilir. Hedef hesapla eşitlenir. Mevcut serbest metin profil hedefi korunur; yapılandırılmış program seçimi Koçum içinde yapılır.

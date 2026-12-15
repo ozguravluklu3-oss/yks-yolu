@@ -27,6 +27,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 | --- | --- |
 | `index.html`, `app.js` | Öğrenci ekranları, gezinme, formlar ve uygulama içi onaylar. |
 | `core.js` | YKS/LGS katalogları, veri yükseltme, hedefler, plan, net hesabı ve sayaç kuralları. |
+| `curriculum-data.js`, `CURRICULUM.md`, `CURRICULUM_SOURCES.json` | MEB kapsamı, kaynak/yıl bilgisi ve eklenen sabit konu kimlikleri. Kaynak yılını sonraki yılın kesin kapsamı gibi sunmayın. |
 | `coach.js`, `coach-core.js`, `worker/coach.mjs` | Koçum arayüzü, deneme/konu analizi ve resmî YÖK Atlas veri bağlantısı. [COACH.md](COACH.md) veri sınırlarını ve doğrulama adımlarını açıklar. |
 | `target-suggestions.js` | Koçum, YKS profil hedefi ve yönetici hedef alanlarındaki ortak üniversite/bölüm önerileri. |
 | `password-input.js` | Dinamik parola alanlarında fare/dokunma/klavye basılı tutma süresince gösterme; bırakma, odak kaybı ve kapanışta gizleme. |
