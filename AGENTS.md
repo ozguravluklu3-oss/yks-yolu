@@ -30,6 +30,7 @@ Kullanıcı yeni özellikleri evet/hayır ve ardından seçeneklerle değerlendi
 | `curriculum-data.js`, `CURRICULUM.md`, `CURRICULUM_SOURCES.json` | MEB kapsamı, kaynak/yıl bilgisi ve eklenen sabit konu kimlikleri. Kaynak yılını sonraki yılın kesin kapsamı gibi sunmayın. |
 | `coach.js`, `coach-core.js`, `worker/coach.mjs` | Koçum arayüzü, deneme/konu analizi ve resmî YÖK Atlas veri bağlantısı. [COACH.md](COACH.md) veri sınırlarını ve doğrulama adımlarını açıklar. |
 | `target-suggestions.js` | Koçum, YKS profil hedefi ve yönetici hedef alanlarındaki ortak üniversite/bölüm önerileri. |
+| `education-lookups.json` | Kaynak kesintisi için doğrulama tarihiyle paketlenen herkese açık üniversite/bölüm listesi. Öğrenci verisi veya net referansı içermez. |
 | `password-input.js` | Dinamik parola alanlarında fare/dokunma/klavye basılı tutma süresince gösterme; bırakma, odak kaybı ve kapanışta gizleme. |
 | `sync-core.js` | Sunucu ve tarayıcının paylaştığı belge dönüşümü, alan bazlı fark ve çakışma işlemleri. |
 | `cloud.js` | Hesap arayüzü, IndexedDB kopyası/kuyruğu, bağlantı ve eski site aktarımı. |

@@ -1,12 +1,12 @@
 'use strict';
 
 // Yeni uygulama sürümlerinde bu değeri değiştirerek çevrimdışı paketi yenileyin.
-const RELEASE='v22';
+const RELEASE='v23';
 const ROOT=self.registration.scope;
 const CACHE_PREFIX='yks-yolu:'+new URL(ROOT).pathname+':';
 const CACHE_NAME=CACHE_PREFIX+RELEASE;
 const SHELL=[
- 'index.html','style.css','themes.css','curriculum-data.js','core.js','coach-core.js','target-suggestions.js','coach.js','app.js','appearance-init.js',
+ 'index.html','style.css','themes.css','education-lookups.json','curriculum-data.js','core.js','coach-core.js','target-suggestions.js','coach.js','app.js','appearance-init.js',
  'pwa.js','cloud-config.js','sync-core.js','cloud.js','password-input.js','photo-upload.js','admin.js','manifest.webmanifest','icon.svg','icons/icon-192.png',
  'icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'icons/book-road-192.png','icons/book-road-512.png','icons/book-road-maskable-512.png','icons/book-road-apple-180.png'

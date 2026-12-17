@@ -3,8 +3,28 @@
 'use strict';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
-let data=null,promise=null,active=null,ticket=0,selecting=false;
-async function lookups(){if(data)return data;if(!promise)promise=fetch('/api/coach/lookups',{cache:'no-store'}).then(async r=>{const result=await r.json();if(!r.ok)throw Error(result.error||'Öneriler alınamadı.');data=result;return data;}).finally(()=>promise=null);return promise;}
+let data=null,promise=null,networkTask=null,active=null,ticket=0,selecting=false;
+const cacheKey='yks-public-education-lookups-v1';
+function valid(value){return value?.source==='https://yokatlas.yok.gov.tr'&&Number.isFinite(Date.parse(value.checkedAt))&&['universities','groups'].every(key=>Array.isArray(value[key])&&value[key].length>0&&value[key].length<10000&&value[key].every(item=>Number.isSafeInteger(item.id)&&item.id>0&&typeof item.name==='string'&&item.name.length>0&&item.name.length<=240));}
+async function load(url){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+ try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Liste alınamadı.');const value=await response.json();if(!valid(value))throw Error('Liste okunamadı.');return value;}finally{clearTimeout(timer);}
+}
+function accept(value,cached){
+ if(cached&&data&&!data.cached)return data;
+ data={...value,cached,loadedAt:Date.now()};try{localStorage.setItem(cacheKey,JSON.stringify(value));}catch{}
+ if(!cached)document.querySelectorAll('[data-education-cache-note]').forEach(note=>note.remove());return data;
+}
+async function lookups({refresh=false}={}){
+ if(data&&!refresh&&Date.now()-data.loadedAt<30*60*1000)return data;if(promise)return promise;
+ promise=(async()=>{
+  let saved;try{const value=JSON.parse(localStorage.getItem(cacheKey));if(valid(value))saved=value;}catch{}
+  const network=networkTask||(networkTask=load('/api/coach/lookups').then(value=>accept(value,false)).finally(()=>networkTask=null));
+  if(saved||data){const previous=data||accept(saved,true);previous.loadedAt=Date.now();network.catch(()=>{});return previous;}
+  const packaged=load(new URL('education-lookups.json',document.baseURI).href).then(value=>accept(value,true));
+  try{return await Promise.any([network,packaged]);}catch{throw Error('Öneriler yüklenemedi. Bağlantını kontrol edip tekrar dene.');}
+ })().finally(()=>promise=null);return promise;
+}
 function kind(input){
  const value=input?.dataset?.educationSuggest;if(!value)return null;
  if(value==='target'){const form=input.closest('form'),exam=form?.dataset.exam||form?.querySelector('[name="exam"]')?.value;if(exam!=='yks')return null;}
@@ -21,7 +41,7 @@ async function show(input,browse=false){
   const items=[...(type!=='group'?all.universities.map(item=>({...item,type:'university'})):[]),...(type!=='university'?all.groups.map(item=>({...item,type:'group'})):[])];
   const matches=items.filter(item=>query.split(/\s+/).every(term=>fold(item.name).includes(term))).sort((a,b)=>Number(!fold(a.name).startsWith(query))-Number(!fold(b.name).startsWith(query)));
   active.matches=browsable?matches:matches.slice(0,8);
-  box.innerHTML=matches.length?'<ul aria-label="Üniversite ve bölüm önerileri">'+active.matches.map((item,index)=>'<li><button type="button" data-education-suggestion="'+index+'"><span>'+esc(item.name)+'</span><small>'+ (item.type==='university'?'Üniversite':'Bölüm'+(item.scoreType?' · '+esc(item.scoreType):''))+'</small></button></li>').join('')+'</ul>':'<p class="form-hint" role="status">Eşleşen üniversite veya bölüm bulunamadı.</p>';
+  box.innerHTML=(all.cached?'<p class="form-hint" data-education-cache-note>Son doğrulanan liste ('+esc(new Date(all.checkedAt).toLocaleDateString('tr-TR'))+'). Program ayrıntıları için internet gerekir.</p>':'')+(matches.length?'<ul aria-label="Üniversite ve bölüm önerileri">'+active.matches.map((item,index)=>'<li><button type="button" data-education-suggestion="'+index+'"><span>'+esc(item.name)+'</span><small>'+ (item.type==='university'?'Üniversite':'Bölüm'+(item.scoreType?' · '+esc(item.scoreType):''))+'</small></button></li>').join('')+'</ul>':'<p class="form-hint" role="status">Eşleşen üniversite veya bölüm bulunamadı.</p>');
  }catch(error){if(ticket===version)box.innerHTML='<p class="form-hint" role="status">'+esc(error.message)+' Elle yazmaya devam edebilirsin.</p>';}
 }
 function choose(index){
