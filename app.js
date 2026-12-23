@@ -78,6 +78,7 @@ function applyTheme(){
  const theme=themes[selected]?selected:'violet';
  window.YKSAppearance?.apply(theme);
  document.documentElement.dataset.theme=theme;
+ applyAccessibility();
  document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--hero').trim();
 }
 function appearanceSection(){
@@ -111,6 +112,46 @@ function tasksHTML(tasks){return tasks.length?tasks.map(t=>'<div class="task '+(
 function completion(){const a=state.topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam));return {all:a.length,done:a.filter(t=>t.status===2).length};}
 function weekHTML(){const days=Array.from({length:7},(_,i)=>Y.shift(Y.day(),i-6));const values=days.map(d=>scoped('sessions').filter(s=>s.date===d).reduce((a,s)=>a+s.minutes,0));const max=Math.max(30,...values);return '<div class="week">'+days.map((d,i)=>'<div class="day"><small>'+values[i]+' dk</small><div class="bar" style="height:'+Math.max(3,values[i]/max*95)+'px"></div><span>'+new Date(d+'T12:00:00+03:00').toLocaleDateString('tr-TR',{weekday:'short'})+'</span></div>').join('')+'</div>';}
 function progressHTML(){const subs=[...new Set(state.topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam)).map(t=>t.subject))];return subs.slice(0,state.profile.exam!=='yks'?8:5).map(sub=>{const all=state.topics.filter(t=>t.subject===sub),done=all.filter(t=>t.status===2).length;return '<div class="progress-row"><div class="row-between">'+esc(sub)+'<span>'+done+' / '+all.length+' konu</span></div><div class="progress"><span style="width:'+Math.round(done/all.length*100)+'%"></span></div></div>';}).join('');}
+function reviewCardHTML(){
+ const q=window.YKSEnhancements.reviewQueue(state);
+ return '<section class="card enhancement-card"><div class="card-head"><div><p class="eyebrow">AKILLI TEKRAR</p><h2>Bugün yeniden bakabileceklerin</h2></div><span class="tag">'+q.total+' öneri</span></div><p class="muted">Yanlış defterindeki zamanı gelen sorular ve tamamlanmamış konular plana öncelikli eklenir.</p>'+(q.total?'<div class="review-preview">'+q.notes.slice(0,3).map(n=>'<span class="tag">'+esc(n.subject)+' · '+esc(n.title)+'</span>').concat(q.topics.slice(0,3).map(t=>'<span class="tag">'+esc(t.subject)+' · '+esc(t.title)+'</span>')).join('')+'</div><button class="button" data-action="smart-review">Tekrarları haftalık plana ekle</button>':'<p class="success">Bugün için bekleyen akıllı tekrarın yok.</p>')+'</section>';
+}
+function badgesHTML(){
+ const b=window.YKSEnhancements.badges(state);
+ return '<section class="card enhancement-card"><div class="card-head"><div><p class="eyebrow">İLERLEME ROZETLERİ</p><h2>Küçük adımların</h2></div><span class="tag">'+b.earned+'/'+b.checks.length+' kazanıldı</span></div><div class="badge-grid">'+b.checks.map(x=>'<div class="badge-item '+(x[3]?'earned':'locked')+'" title="'+esc(x[2])+'"><span aria-hidden="true">'+(x[3]?'★':'○')+'</span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small></div>').join('')+'</div></section>';
+}
+function countdownHTML(){
+ const c=window.YKSEnhancements.countdown(state.appearance?.examDate);
+ return '<section class="card countdown-card"><div><p class="eyebrow">SINAV GERİ SAYIMI</p><h2>'+(c?(c.days===0?'Sınav günü geldi!':c.days+' gün kaldı'):'Sınav tarihini belirle')+'</h2><p class="muted">'+(c?dateText(c.date)+' tarihindeki hedefin için kalan süre.':'Ayarlar bölümünden kendi sınav tarihini kaydedebilirsin.')+'</p></div><a class="button" href="#ayarlar">'+(c?'Tarihi değiştir':'Tarih ekle')+'</a></section>';
+}
+function analysisHTML(){
+ const rows=window.YKSEnhancements.analysis(state);
+ if(!rows.length)return '<section class="card"><div class="card-head"><h2>Ders bazlı analiz</h2></div><p class="muted">Ders önerilerini görmek için soru veya deneme kaydı ekle.</p></section>';
+ const weakest=rows[0];
+ return '<section class="card analysis-card"><div class="card-head"><div><h2>Ders bazlı analiz</h2><p class="muted">En yüksek yanlış oranından başlayarak çalışmanı yönlendir.</p></div><span class="tag">'+esc(weakest.subject)+' öncelikli</span></div><div class="analysis-grid">'+rows.map(r=>{const rate=Math.round(r.wrong/Math.max(1,r.total)*100);return '<div class="analysis-row"><div class="row-between"><strong>'+esc(r.subject)+'</strong><span>'+fmt(r.net)+' net</span></div><div class="progress"><span style="width:'+Math.max(3,100-rate)+'%"></span></div><small class="muted">'+r.correct+' doğru · '+r.wrong+' yanlış · '+r.blank+' boş · '+rate+'% yanlış oranı</small></div>';}).join('')+'</div><p class="notice">Tavsiyem: <strong>'+esc(weakest.subject)+'</strong> dersinde yanlışlarının nedenini çıkarıp bugün bir tekrar görevi ekle.</p></section>';
+}
+function accessibilitySection(){
+ const a=state.appearance||{};
+ return '<section class="card settings-card"><p class="eyebrow">HERKES İÇİN ÇALIŞMA ALANI</p><h2>Erişilebilirlik</h2><p class="muted">Görünümü gözlerine ve okuma biçimine göre ayarla.</p><div class="accessibility-options"><label class="cloud-check"><input type="checkbox" data-access="largeText" '+(a.largeText?'checked':'')+'> Yazıları büyüt</label><label class="cloud-check"><input type="checkbox" data-access="highContrast" '+(a.highContrast?'checked':'')+'> Yüksek kontrast</label><label for="access-color">Renk görme desteği</label><select id="access-color" data-access="colorVision"><option value="normal" '+(a.colorVision==='normal'||!a.colorVision?'selected':'')+'>Standart</option><option value="protanopia" '+(a.colorVision==='protanopia'?'selected':'')+'>Kırmızı ton desteği</option><option value="deuteranopia" '+(a.colorVision==='deuteranopia'?'selected':'')+'>Yeşil ton desteği</option><option value="tritanopia" '+(a.colorVision==='tritanopia'?'selected':'')+'>Mavi ton desteği</option></select></div></section>';
+}
+function reminderSection(){
+ const a=state.appearance||{};
+ return '<section class="card settings-card"><p class="eyebrow">İSTEĞE BAĞLI HATIRLATICI</p><h2>Çalışma hatırlatması</h2><p class="muted">Bildirim izni verirsen uygulama açıkken seçtiğin saatte küçük bir hatırlatma gösterir.</p><div class="form-grid"><div><label for="reminder-time">Hatırlatma saati</label><input id="reminder-time" type="time" value="'+esc(a.reminderTime||'')+'"></div><div><label for="exam-date">Sınav tarihi</label><input id="exam-date" type="date" value="'+esc(a.examDate||'')+'"></div></div><button class="button" data-action="notifications">'+(a.notifications?'Bildirimler açık':'Bildirimleri aç')+'</button></section>';
+}
+function applyAccessibility(){
+ const a=state.appearance||{},root=document.documentElement;
+ root.classList.toggle('large-text',Boolean(a.largeText));root.classList.toggle('high-contrast',Boolean(a.highContrast));root.dataset.colorVision=a.colorVision||'normal';
+}
+function maybeReminder(){
+ const a=state.appearance||{};if(!a.notifications||!a.reminderTime||!('Notification' in window)||Notification.permission!=='granted')return;
+ const now=new Date(),at=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),key='yks-reminder-'+Y.day();
+ if(at!==a.reminderTime||localStorage.getItem(key))return;localStorage.setItem(key,'1');new Notification('YKS Yolu',{body:'Bugünkü küçük adımını atma zamanı.'});
+}
+function mountEnhancements(){
+ if(page==='panel')$('#content').insertAdjacentHTML('beforeend',countdownHTML()+reviewCardHTML()+badgesHTML());
+ if(page==='takip')$('#content').insertAdjacentHTML('beforeend',analysisHTML());
+ if(page==='ayarlar')$('#content').insertAdjacentHTML('beforeend',accessibilitySection()+reminderSection());
+}
 function dailyMotivationHTML(){
  const quote=Y.dailyQuote();
  return '<section class="card daily-motivation" id="daily-motivation" data-date="'+quote.date+'" aria-labelledby="motivation-title"><div class="motivation-label"><span class="motivation-symbol" aria-hidden="true">✦</span><h2 id="motivation-title">Günün sözü</h2><time datetime="'+quote.date+'">'+dateText(quote.date)+'</time></div><blockquote>'+esc(quote.text)+'</blockquote><p class="muted">Bugün de kendin için bir adım.</p></section>';
@@ -165,6 +206,8 @@ function refreshProfileFields(exam){
 }
 
 function render(){remoteRenderPending=false;applyTheme();if(Y.isScholarship(state.profile.exam)){topicExam='IOKBS';examFilter='IOKBS';}else if(state.profile.exam==='lgs'){topicExam='LGS';examFilter='LGS';}else{if(['LGS','IOKBS'].includes(topicExam))topicExam='TYT';if(['LGS','IOKBS'].includes(examFilter))examFilter='TYT';}if(state.profile.field==='dil'&&topicExam==='AYT')topicExam='YDT';if(state.profile.field!=='dil'&&topicExam==='YDT')topicExam='AYT';page=location.hash.slice(1)||'panel';if(!titles[page])page='panel';document.querySelectorAll('[data-page]').forEach(a=>{a.classList.toggle('active',a.dataset.page===page);if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#breadcrumb').textContent='Çalışma alanım / '+titles[page];$('.avatar').textContent=(state.profile.name||'Ö').slice(0,1).toLocaleUpperCase('tr');document.title=titles[page]+' · YKS Yolu';$('#content').innerHTML=({panel:dashboard,plan:planPage,konular:topicsPage,takip:trackingPage,yanlislar:notesPage,odak:timerPage,ayarlar:settingsPage,kocum:()=>window.YKSCoach.html(state),yonetim:()=>window.YKSAdmin.html()}[page])();window.YKSAdmin?.syncLinks();if(page==='yonetim')window.YKSAdmin.mount();window.YKSPWA?.refresh();if(page==='kocum')window.YKSCoach.mount({getState:()=>state,mutate,toast});if(page==='odak')updateTimer();}
+const baseRender=render;
+render=()=>{baseRender();mountEnhancements();};
 let modalGeneration=0,modalSaving=false;
 function showModal(kind){modalGeneration++;modalSaving=false;$('#modal-form [type=submit]').disabled=false;modalKind=kind;modalExam=state.profile.exam;lastFocus=document.activeElement;$('#form-error').textContent='';$('#modal-form').reset();let body='',title='';
  if(kind==='task'){title='Bir adım ekle';body=input('title','Görev','text','','required maxlength="120" placeholder="Örn. Paragraf: 30 soru çöz"')+'<label for="subject">Ders</label><select id="subject" name="subject">'+subjectOptions()+'</select><div class="form-grid"><div>'+input('date','Tarih','date',page==='plan'?planDate:Y.day(),'required')+'</div><div>'+input('minutes','Süre (dk)','number',45,'required min="1" max="600" step="1"')+'</div></div>';}
@@ -259,6 +302,20 @@ document.addEventListener('click',async e=>{
    toast(themes[theme].name+' teması kaydedildi.');
   }return;
  }
+ if(a==='smart-review'){
+  const q=window.YKSEnhancements.reviewQueue(state),items=[...q.notes.map(n=>({subject:n.subject,title:'Tekrar: '+n.title})),...q.topics.map(t=>({subject:t.subject,title:t.title+' · Akıllı tekrar'}))].slice(0,14);
+  if(!items.length){toast('Bekleyen tekrar bulunamadı.');return;}
+  const start=Y.day(),old=structuredClone(state);
+  const additions=items.map((item,i)=>({id:Y.id(),exam:state.profile.exam,title:item.title,subject:item.subject,date:Y.shift(start,Math.floor(i/2)),minutes:Math.min(45,Number(state.profile.minutes)||45),done:false,auto:true}));
+  if(mutate(()=>{state.tasks=state.tasks.filter(t=>!(t.auto&&!t.done&&t.date>=start));state.tasks.push(...additions);}, {collection:'tasks',id:additions[0].id,before:old.tasks[0]||null})){render();toast('Akıllı tekrarlar haftalık planına eklendi.');}
+  return;
+ }
+ if(a==='notifications'){
+  if(!('Notification' in window)){toast('Bu tarayıcı bildirimleri desteklemiyor.');return;}
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){mutate(()=>state.appearance={...state.appearance,notifications:true});render();toast('Bildirimler açıldı. Saatini ayarlayabilirsin.');}else toast('Bildirim izni verilmedi.');
+  return;
+ }
  if(a==='settings'){location.hash='ayarlar';return;}
  if(a==='go-plan'){location.hash='plan';return;}
  if(a==='generate'){
@@ -295,6 +352,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
+ if(el.dataset.access){const key=el.dataset.access,value=el.type==='checkbox'?el.checked:el.value;if(mutate(()=>state.appearance={...state.appearance,[key]:value})){applyAccessibility();toast('Erişilebilirlik ayarın kaydedildi.');}return;}
+ if(el.id==='reminder-time'||el.id==='exam-date'){const key=el.id==='reminder-time'?'reminderTime':'examDate';if(mutate(()=>state.appearance={...state.appearance,[key]:el.value})){toast(key==='examDate'?'Sınav tarihi kaydedildi.':'Hatırlatma saati kaydedildi.');}return;}
  if(['study-exam','scholarship-class'].includes(el.id)){profileDirty=true;refreshProfileFields(selectedProfileExam($('#profile-form')));return;}
  if(el.dataset.task){mutate(()=>state.tasks.find(t=>t.id===el.dataset.task).done=el.checked);render();}
  if(el.dataset.topic){
@@ -345,7 +404,7 @@ function positionBreadcrumb(){
 }
 mobileHeader.addEventListener('change',positionBreadcrumb);
 positionBreadcrumb();
-render();updateTimer();setInterval(updateTimer,1000);setInterval(updateDailyMotivation,1000);
+render();updateTimer();setInterval(updateTimer,1000);setInterval(updateDailyMotivation,1000);setInterval(()=>{maybeReminder();if(page==='panel'){const card=$('.countdown-card');if(card)card.outerHTML=countdownHTML();}},30000);
 if(storageError)toast('Önceki kayıtlar okunamadı. Verileri silmeden önce tarayıcı depolamasını kontrol et.');
 
 // Remote updates change data immediately; preserve open forms until the user finishes.
