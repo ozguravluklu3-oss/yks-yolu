@@ -1,5 +1,6 @@
 /* YKS Yolu: tarayıcıdan bağımsız veri ve hesaplama kuralları. */
 (function(root) {
+/* Runtime bundle marker: v24-core. */
 'use strict';
 if(typeof module==='object'&&!root.YKSCurriculum)require('./curriculum-data.js');
 const mebTopics=()=>structuredClone(root.YKSCurriculum?.items||[]);
