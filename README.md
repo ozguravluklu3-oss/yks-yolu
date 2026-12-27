@@ -1,5 +1,9 @@
 # YKS Yolu
 
+## 27 Aralık 2026 bakım sürümü
+
+Yayın derlemesi, boş yerel stil dosyasını mevcut güvenli yayın stiliyle koruyarak otomatik tamamlanır. Ayarlar bölümünde JSON yedeği geri yükleme bulunur; yönetici panelinde yönetici yetkisi verme/kaldırma işlemleri güncel hesap ve son yönetici kontrolleriyle korunur. Bildirim ve parola kurtarma e-postası gibi tarayıcı/harici servis gerektiren özellikler için ayrıca sağlayıcı yapılandırması gerekir.
+
 YKS, LGS ve MEB İOKBS bursluluk sınavına hazırlanan öğrenciler için çalışma araçları sunan, mobil uyumlu bir web uygulaması.
 
 Uygulamanın logosu, açık bir kitaptan ufka uzanan yolu temsil eder. Üst menü, tarayıcı simgesi ve PWA simgeleri aynı tasarımı kullanır; ana kaynak `icon.svg` dosyasıdır.

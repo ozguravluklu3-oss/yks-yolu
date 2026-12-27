@@ -138,6 +138,9 @@ function reminderSection(){
  const a=state.appearance||{};
  return '<section class="card settings-card"><p class="eyebrow">İSTEĞE BAĞLI HATIRLATICI</p><h2>Çalışma hatırlatması</h2><p class="muted">Bildirim izni verirsen uygulama açıkken seçtiğin saatte küçük bir hatırlatma gösterir.</p><div class="form-grid"><div><label for="reminder-time">Hatırlatma saati</label><input id="reminder-time" type="time" value="'+esc(a.reminderTime||'')+'"></div><div><label for="exam-date">Sınav tarihi</label><input id="exam-date" type="date" value="'+esc(a.examDate||'')+'"></div></div><button class="button" data-action="notifications">'+(a.notifications?'Bildirimler açık':'Bildirimleri aç')+'</button></section>';
 }
+function backupSection(){
+ return '<section class="card settings-card"><p class="eyebrow">YEDEK VE GERİ YÜKLEME</p><h2>Çalışmalarını taşı</h2><p class="muted">İndirdiğin YKS Yolu JSON yedeğini bu cihazda veya hesabında geri yükleyebilirsin. Mevcut kayıtların yedeğinle değişir.</p><button class="button" data-action="import-backup">JSON yedeği yükle</button></section>';
+}
 function applyAccessibility(){
  const a=state.appearance||{},root=document.documentElement;
  root.classList.toggle('large-text',Boolean(a.largeText));root.classList.toggle('high-contrast',Boolean(a.highContrast));root.dataset.colorVision=a.colorVision||'normal';
@@ -150,7 +153,7 @@ function maybeReminder(){
 function mountEnhancements(){
  if(page==='panel')$('#content').insertAdjacentHTML('beforeend',countdownHTML()+reviewCardHTML()+badgesHTML());
  if(page==='takip')$('#content').insertAdjacentHTML('beforeend',analysisHTML());
- if(page==='ayarlar')$('#content').insertAdjacentHTML('beforeend',accessibilitySection()+reminderSection());
+ if(page==='ayarlar')$('#content').insertAdjacentHTML('beforeend',accessibilitySection()+reminderSection()+backupSection());
 }
 function dailyMotivationHTML(){
  const quote=Y.dailyQuote();
@@ -315,6 +318,18 @@ document.addEventListener('click',async e=>{
   const permission=await Notification.requestPermission();
   if(permission==='granted'){mutate(()=>state.appearance={...state.appearance,notifications:true});render();toast('Bildirimler açıldı. Saatini ayarlayabilirsin.');}else toast('Bildirim izni verilmedi.');
   return;
+ }
+ if(a==='import-backup'){
+  const picker=document.createElement('input');picker.type='file';picker.accept='application/json,.json';picker.onchange=async()=>{
+   const file=picker.files?.[0];if(!file)return;
+   if(file.size>30*1024*1024){toast('Yedek dosyası 30 MB sınırını aşamaz.');return;}
+   try{
+    const incoming=Y.upgrade(JSON.parse(await file.text()));
+    if(!await YKSConfirm.ask({title:'Yedek geri yüklensin mi?',message:'Mevcut çalışma kayıtların seçtiğin JSON yedeğiyle değiştirilecek. Bu işlem hesaplıysan diğer cihazlarına da eşitlenir.',acceptLabel:'Yedeği yükle'}))return;
+    const before=structuredClone(state);
+    if(mutate(()=>{state=incoming;},{collection:'profile',id:'main',before:YKSSync.documents(before).get(YKSSync.key('profile','main'))})){render();toast('Yedeğin geri yüklendi.');}
+   }catch(error){toast(error.message||'Yedek dosyası okunamadı.');}
+  };picker.click();return;
  }
  if(a==='settings'){location.hash='ayarlar';return;}
  if(a==='go-plan'){location.hash='plan';return;}

@@ -15,6 +15,16 @@ async function student(env,id){
  const row=await env.DB.prepare('SELECT id,name,email,admin,suspended,createdAt,updatedAt FROM user WHERE id=? AND admin=0').bind(id).first();
  if(!row)fail('Öğrenci bulunamadı.',404);return row;
 }
+async function administrator(env,id){
+ if(!id||id.length>128)fail('YÃ¶netici bulunamadÄ±.',404);
+ const row=await env.DB.prepare('SELECT id,name,email,admin,suspended,createdAt,updatedAt FROM user WHERE id=? AND admin=1').bind(id).first();
+ if(!row)fail('YÃ¶netici bulunamadÄ±.',404);return row;
+}
+async function roleUser(env,id){
+ if(!id||id.length>128)fail('Hesap bulunamadÄ±.',404);
+ const row=await env.DB.prepare('SELECT id,name,email,admin,suspended,createdAt,updatedAt FROM user WHERE id=?').bind(id).first();
+ if(!row)fail('Hesap bulunamadÄ±.',404);return row;
+}
 function expectedDate(body){if(typeof body.expectedUpdatedAt!=='string'||!Number.isFinite(Date.parse(body.expectedUpdatedAt)))fail('Güncel öğrenci bilgisini yeniden aç.');return body.expectedUpdatedAt;}
 async function assertApplied(env,actor,results){
  if(results[0].meta.changes)return;
@@ -25,6 +35,25 @@ async function assertApplied(env,actor,results){
 async function closeSessions(env,userId){await env.ROOMS.get(env.ROOMS.idFromName(userId)).fetch('https://room/revoke',{method:'POST',body:JSON.stringify({sessionId:null})});}
 export async function handleAdmin(request,env,actor,body){
  const url=new URL(request.url),path=url.pathname;
+ if(path==='/api/admin/admins'&&request.method==='GET'){
+  const rows=await env.DB.prepare('SELECT id,name,email,suspended,createdAt,updatedAt FROM user WHERE admin=1 ORDER BY createdAt ASC,id').all();
+  return json({admins:rows.results,now:Date.now()});
+ }
+ const roleMatch=path.match(/^\/api\/admin\/admins\/([^/]+)\/role$/);
+ if(roleMatch){
+  if(request.method!=='POST')fail('Ä°ÅŸlem bulunamadÄ±.',404);
+  const target=await roleUser(env,decodeURIComponent(roleMatch[1]));
+  if(target.id===actor.id)fail('Kendi yÃ¶netici yetkini bu ekrandan kaldÄ±ramazsÄ±n.',400);
+  if(![0,1].includes(body.admin))fail('GeÃ§ersiz yÃ¶netici durumu.');
+  if(typeof body.expectedUpdatedAt!=='string'||!Number.isFinite(Date.parse(body.expectedUpdatedAt)))fail('GÃ¼ncel yÃ¶netici bilgisini yeniden aÃ§.');
+  if(body.admin===0){const count=await env.DB.prepare('SELECT COUNT(*) AS count FROM user WHERE admin=1 AND suspended=0').first();if(count.count<=1)fail('Son aktif yÃ¶netici kaldÄ±rÄ±lamaz.',409);}
+  const updatedAt=new Date(Math.max(Date.now(),Date.parse(body.expectedUpdatedAt)+1)).toISOString();
+  const result=await env.DB.prepare('UPDATE user SET admin=?,updatedAt=? WHERE id=? AND updatedAt=?').bind(body.admin,updatedAt,target.id,body.expectedUpdatedAt).run();
+  if(!result.meta.changes){const current=await env.DB.prepare('SELECT admin,suspended FROM user WHERE id=?').bind(actor.id).first();if(current?.admin!==1||current.suspended===1)fail('Bu iÅŸlem iÃ§in yÃ¶netici yetkin yok.',403);fail('YÃ¶netici hesabÄ± baÅŸka bir iÅŸlemde deÄŸiÅŸti. GÃ¼ncel listeyi aÃ§.',409);}
+  await env.DB.prepare('INSERT INTO admin_audit(id,actor_id,actor_name,target_id,target_label,action,details,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),actor.id,actor.name,target.id,target.email,'admin.role',JSON.stringify({admin:body.admin}),Date.now()).run();
+  if(body.admin===0){await env.DB.prepare('DELETE FROM session WHERE userId=?').bind(target.id).run();await closeSessions(env,target.id);}
+  return json({ok:true});
+ }
  if(path==='/api/admin/students'&&request.method==='GET'){
   const page=pageOf(url),limit=25,q=(url.searchParams.get('q')||'').trim(),exam=url.searchParams.get('exam')||'all',status=url.searchParams.get('status')||'all';
   if(q.length>120||!['all',...globalThis.YKS.examKeys].includes(exam)||!['all','active','suspended'].includes(status))fail('Geçersiz arama.');

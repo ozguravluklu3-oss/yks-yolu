@@ -10,6 +10,7 @@ let searchTimer=null,pollTimer=null,listRequest=0;
 const time=value=>value?new Date(value).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'}):'Henüz çalışma yok';
 const number=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n||0);
 function root(){return $('#admin-root');}
+function addModeTabs(){const tabs=document.querySelector('.admin-main-tabs');if(tabs&&!tabs.querySelector('[data-mode="admins"]'))tabs.insertAdjacentHTML('beforeend','<button data-admin="mode" data-mode="admins" class="'+(mode==='admins'?'active':'')+'">Yöneticiler</button>');}
 function setBusy(value){busy=value;root()?.setAttribute('aria-busy',String(value));if(value)message('İşlem yapılıyor…');else if($('#admin-message')?.textContent==='İşlem yapılıyor…')clearMessage();}
 function message(text){const el=$('#admin-message');if(el){el.textContent=text;el.hidden=false;}}
 function clearMessage(){const el=$('#admin-message');if(el){el.textContent='';el.hidden=true;}}
@@ -40,6 +41,10 @@ async function loadList(){
  $('#admin-stats').innerHTML=statsHTML(data.stats);
  $('#admin-students').innerHTML=data.students.length?'<div class="admin-students">'+data.students.map(s=>'<article class="admin-student"><div class="row-between"><span class="tag">'+Y.examLabel(s.exam)+'</span><span class="admin-account-state '+(s.suspended?'suspended':'')+'">'+(s.suspended?'Dondurulmuş':'Açık')+'</span></div><h2>'+esc(s.name||'İsimsiz öğrenci')+'</h2><p class="muted admin-email">'+esc(s.email)+'</p><dl><div><dt>Tamamlanan konu</dt><dd>'+s.completedTopics+'</dd></div><div><dt>Son kayıt güncellemesi</dt><dd>'+time(s.lastActivity)+'</dd></div><div><dt>Katılım</dt><dd>'+time(s.createdAt)+'</dd></div></dl><button class="button primary" data-admin="student" data-id="'+esc(s.id)+'">Öğrenciyi aç</button></article>').join('')+'</div>'+pager(data.total,data.limit):'<div class="empty"><h3>Öğrenci bulunamadı</h3><p>Aramanı veya filtrelerini değiştirebilirsin.</p></div>'+pager(data.total,data.limit);stamp();
 }
+async function loadAdmins(){
+ const data=await api('admins');if(mode!=='admins')return;
+ $('#admin-view').innerHTML='<section class="card"><div class="card-head"><div><h2>Yönetici hesapları</h2><p class="muted">Yalnızca gerekli kişilere yönetici yetkisi ver.</p></div><span class="tag">'+data.admins.length+' yönetici</span></div><div class="admin-records">'+data.admins.map(a=>'<article class="admin-record"><div><h3>'+esc(a.name||'İsimsiz yönetici')+'</h3><p class="muted">'+esc(a.email)+'</p><small>'+ (a.suspended?'Dondurulmuş':'Aktif') +' · Katılım: '+time(a.createdAt)+'</small></div>'+ (a.id===window.YKSCloud?.state.user?.id?'<span class="tag">Bu hesap</span>':'<button class="button danger" data-admin="demote-admin" data-id="'+esc(a.id)+'" data-expected="'+esc(a.updatedAt)+'">Yetkiyi kaldır</button>')+'</article>').join('')+'</div></section>';stamp();
+}
 function studentHeader(){
  return '<div class="admin-detail-head"><button class="button" data-admin="back">Öğrencilere dön</button><div><h2>'+esc(study.profile.name||selected.name)+'</h2><p class="muted admin-email">'+esc(selected.email)+'</p></div><span class="tag">'+(selected.suspended?'Hesap dondurulmuş':'Hesap açık')+'</span></div><div class="tabs admin-detail-tabs">'+sections.map(([key,label])=>'<button data-admin="tab" data-tab="'+key+'" class="'+(tab===key?'active':'')+'">'+label+'</button>').join('')+'</div><div id="admin-detail-body"></div>';
 }
@@ -55,6 +60,8 @@ async function loadStudent(id,force=false){
  paintStudent();
 }
 function paintStudent(){if(!selected||!study||!$('#admin-view'))return;$('#admin-view').innerHTML=studentHeader();$('#admin-detail-body').innerHTML=detailHTML();}
+const basePaintStudent=paintStudent;
+paintStudent=()=>{basePaintStudent();if(tab==='account'&&selected?.admin===0)$('#admin-detail-body')?.insertAdjacentHTML('beforeend','<section class="card"><h2>Yönetici yetkisi</h2><p class="muted">Bu hesabı yönetici yaparsan öğrenci paneli ve yönetici paneline erişebilir.</p><button class="button primary" data-admin="promote-admin">Yönetici yap</button></section>');};
 function currentRecords(collection){return study[collection].filter(r=>Y.recordExam(r)===scope);}
 const examOptions=selected=>Y.examKeys.map(e=>'<option value="'+e+'" '+(selected===e?'selected':'')+'>'+Y.examLabel(e)+'</option>').join('');
 function examPicker(){return '<div class="toolbar"><label>Gösterilen hazırlık<select id="admin-scope">'+examOptions(scope)+'</select></label></div>';}
@@ -96,7 +103,7 @@ function detailHTML(){
  if(tab==='account'){accountAnchor=structuredClone(selected);return '<div class="admin-overview"><section class="card"><h2>Hesap bilgileri</h2><p>'+esc(selected.email)+'</p><p class="muted">Katılım: '+time(selected.createdAt)+'</p><form id="admin-email-form">'+field('email','E-posta adresi','email',selected.email,'required maxlength="254" autocomplete="off"')+'<p class="form-hint">Adres değiştiğinde öğrencinin mevcut oturumları kapanır.</p><button class="button" type="submit">E-postayı güncelle</button></form></section><section class="card"><h2>Yeni parola belirle</h2><form id="admin-password-form">'+field('password','Öğrencinin yeni parolası','password','','required minlength="6" maxlength="128" autocomplete="new-password"')+field('adminPassword','Kendi yönetici parolan','password','','required maxlength="128" autocomplete="current-password"')+'<p class="form-hint">Öğrencinin tüm oturumları kapanır. Eski kurtarma kodu geçersizleşir; öğrenci giriş yaptıktan sonra yeni kod oluşturabilir.</p><button class="button primary" type="submit">Parolayı değiştir</button></form></section><section class="card"><h2>Hesap erişimi</h2><p>'+ (selected.suspended?'Öğrencinin hesabı dondurulmuş. Giriş yapabilmesi için hesabı yeniden aç.':'Hesabı dondurduğunda açık oturumları kapanır ve yeniden giriş yapamaz. Çalışma kayıtları korunur.')+'</p><button class="button '+(selected.suspended?'primary':'danger')+'" data-admin="suspend" data-value="'+(selected.suspended?0:1)+'" data-expected="'+esc(selected.updatedAt)+'">'+(selected.suspended?'Hesabı yeniden aç':'Hesabı dondur')+'</button></section></div>';}
  return examPicker()+(tab==='results'?collectionSection('questions')+collectionSection('exams'):collectionSection(tab));
 }
-function auditText(entry){
+function auditText(entry){if(entry.action==='admin.role')return entry.details?.admin?'YÃ¶netici yetkisi verildi':'YÃ¶netici yetkisi kaldÄ±rÄ±ldÄ±';
  const names={'student.email':'E-posta adresi değiştirildi','student.password':'Parola yenilendi; oturumlar kapatıldı','student.suspend':'Hesap donduruldu','student.restore':'Hesap yeniden açıldı','student.records':'Çalışma kayıtları düzenlendi'};
  return (names[entry.action]||'Yönetici işlemi')+(entry.action==='student.records'?' · '+entry.details.count+' kayıt · '+entry.details.collections.map(c=>labels[c]||c).join(', '):'');
 }
@@ -132,10 +139,21 @@ async function changeRecords(changes,title){
 async function errorMessage(error){if(error.stale)return;if(error.status===409){message('Öğrenci veya başka bir yönetici aynı alanı değiştirdi. Yazdıkların korunuyor; güncel bilgiyi açıp karşılaştır.');if(selected)await loadStudent(selected.id).catch(()=>{});}else message(error.message);const box=$('#admin-editor-error');if(box&&editor().open)box.textContent=error.message;}
 async function navigate(confirm=true){if(confirm&&draft&&!await YKSConfirm.ask({title:'Kaydedilmemiş değişiklikler bırakılsın mı?',message:'Bu formdaki değişiklikler kaydedilmedi.',acceptLabel:'Kaydetmeden devam et'}))return false;draft=false;return true;}
 async function refresh(){if(polling||busy||!active||!root()||document.hidden||location.hash!=='#yonetim')return;polling=true;try{if(mode==='audit')await loadAudit();else if(selected)await loadStudent(selected.id);else await loadList();}catch(e){await errorMessage(e);}finally{polling=false;}}
+const baseRefresh=refresh;
+refresh=async()=>{if(mode==='admins'){addModeTabs();if(!$('#admin-view'))root().insertAdjacentHTML('beforeend','<div id="admin-view"></div>');if(polling||busy||!active||!root()||document.hidden||location.hash!=='#yonetim')return;polling=true;try{await loadAdmins();}catch(e){await errorMessage(e);}finally{polling=false;}return;}return baseRefresh();};
 document.addEventListener('click',async event=>{
  const button=event.target.closest('[data-admin]');if(!button||busy)return;const action=button.dataset.admin;
  try{
   clearMessage();
+  if(action==='promote-admin'){
+   if(!selected||selected.admin!==0)return;
+   if(!await YKSConfirm.ask({title:'YÃ¶netici yapÄ±lsÄ±n mÄ±?',message:'Bu hesap yÃ¶netici panelindeki tÃ¼m Ã¶ÄŸrenci yÃ¶netim iÅŸlemlerine eriÅŸebilecek.',acceptLabel:'YÃ¶netici yap'}))return;
+   setBusy(true);await api('admins/'+encodeURIComponent(selected.id)+'/role',{admin:1,expectedUpdatedAt:selected.updatedAt});message('Hesap yÃ¶netici yapÄ±ldÄ±.');selected=null;study=null;mode='admins';root().innerHTML=shell();addModeTabs();await refresh();return;
+  }
+  if(action==='demote-admin'){
+   if(!await YKSConfirm.ask({title:'YÃ¶netici yetkisi kaldÄ±rÄ±lsÄ±n mÄ±?',message:'Bu hesap artÄ±k yÃ¶netici paneline eriÅŸemeyecek. HesabÄ±n Ã§alÄ±ÅŸma kayÄ±tlarÄ± korunur.',acceptLabel:'Yetkiyi kaldÄ±r',danger:true}))return;
+   setBusy(true);await api('admins/'+encodeURIComponent(button.dataset.id)+'/role',{admin:0,expectedUpdatedAt:button.dataset.expected});message('YÃ¶netici yetkisi kaldÄ±rÄ±ldÄ±.');await loadAdmins();return;
+  }
   if(action==='refresh'){if(!await navigate())return;await refresh();return;}
   if(action==='mode'){if(!await navigate())return;mode=button.dataset.mode;selected=null;study=null;page=1;auditStudent='';root().innerHTML=shell();if(mode==='students')listShell();await refresh();return;}
   if(action==='student'){if(!await navigate())return;selected={id:button.dataset.id};study=null;tab='summary';await loadStudent(selected.id,true);scope=study.profile.exam;paintStudent();return;}
@@ -216,6 +234,6 @@ window.addEventListener('hashchange',()=>{if(location.hash!=='#yonetim'){epoch++
 window.YKSAdmin={html:()=>'<div id="admin-root" aria-live="polite"><p>Yönetici yetkisi kontrol ediliyor…</p></div>',get hasDraft(){return active&&draft;},async mount(){
  epoch++;active=true;selected=null;study=null;editing=null;draft=false;mode='students';page=1;query='';exam='all';status='all';polling=false;setBusy(false);
  if(location.origin===window.YKS_CLOUD?.legacyOrigin){active=false;root().innerHTML='<section class="card"><h2>Hesaplı sürümün yönetici paneli</h2><p>Öğrencilerini yönetmek için hesabınla ana adreste giriş yap.</p><a class="button primary" href="'+esc(window.YKS_CLOUD.origin)+'/yks-yolu/#yonetim">Yönetici panelini aç</a></section>';return;}
- root().innerHTML=shell();listShell();syncLinks();await refresh();clearInterval(pollTimer);pollTimer=setInterval(refresh,15000);
+ root().innerHTML=shell();addModeTabs();listShell();syncLinks();await refresh();clearInterval(pollTimer);pollTimer=setInterval(refresh,15000);
 },syncLinks,reset(){epoch++;active=false;selected=null;study=null;editing=null;draft=false;const el=$('#admin-edit-dialog');if(el?.open)el.close();if(root())root().innerHTML='<p>Hesap kontrol ediliyor…</p>';syncLinks();}};
 })();

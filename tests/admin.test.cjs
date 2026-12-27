@@ -39,6 +39,12 @@ test('password reset requires the admin password, hashes the new password and re
  const audit=f.DB.db.prepare('SELECT * FROM admin_audit').get();assert.equal(audit.action,'student.password');assert.ok(!JSON.stringify(audit).includes(next));assert.ok(!JSON.stringify(audit).includes(adminPassword));
 });
 test('management endpoints cannot target an admin account',async()=>{const f=await fixture();await assert.rejects(f.call('suspension',{suspended:1,expectedUpdatedAt:f.created},'admin'),e=>e.status===404);});
+test('admin role changes are guarded, auditable and cannot remove the last active admin',async()=>{
+ const f=await fixture(),promote=new Request('https://app.example/api/admin/admins/student/role',{method:'POST'});
+ let result=await f.handleAdmin(promote,f.env,f.actor,{admin:1,expectedUpdatedAt:f.created});assert.equal((await result.json()).ok,true);assert.equal(f.DB.db.prepare('SELECT admin FROM user WHERE id=?').get('student').admin,1);
+ const demote=new Request('https://app.example/api/admin/admins/student/role',{method:'POST'});result=await f.handleAdmin(demote,f.env,f.actor,{admin:0,expectedUpdatedAt:f.DB.db.prepare('SELECT updatedAt FROM user WHERE id=?').get('student').updatedAt});assert.equal((await result.json()).ok,true);assert.equal(f.DB.db.prepare('SELECT admin FROM user WHERE id=?').get('student').admin,0);assert.equal(f.DB.db.prepare('SELECT action FROM admin_audit ORDER BY created_at DESC LIMIT 1').get().action,'admin.role');
+ const own=new Request('https://app.example/api/admin/admins/admin/role',{method:'POST'});await assert.rejects(f.handleAdmin(own,f.env,f.actor,{admin:0,expectedUpdatedAt:f.created}),e=>e.status===400);
+});
 test('search treats SQL wildcard characters as literals and is paginated',async()=>{
  const f=await fixture();const r=await f.handleAdmin(new Request('https://app.example/api/admin/students?q=%25'),f.env,f.actor,{});assert.equal((await r.json()).total,0);
  const all=await (await f.handleAdmin(new Request('https://app.example/api/admin/students'),f.env,f.actor,{})).json();assert.equal(all.total,2);assert.equal(all.limit,25);assert.ok(all.students.every(s=>s.id!=='admin'&&!('password' in s)));
