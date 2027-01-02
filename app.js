@@ -256,7 +256,10 @@ function ensureCompactSubtopicRecords(){
  for(const topic of state.topics.filter(topic=>!isSubtopicRecord(topic))){
   compactSubtopicLabels(topic).forEach((label,index)=>{if(!state.topics.some(child=>child.id===subtopicId(topic,index)))additions.push({id:subtopicId(topic,index),subject:topic.subject,title:label,status:0});});
  }
- if(additions.length)mutate(()=>state.topics.push(...additions));
+ if(additions.length){
+  if(window.YKSCloud?.state?.ready)mutate(()=>state.topics.push(...additions));
+  else{state.topics.push(...additions);save();}
+ }
 }
 function studyTopics(){
  if(compactTopicsPreview)ensureCompactSubtopicRecords();
