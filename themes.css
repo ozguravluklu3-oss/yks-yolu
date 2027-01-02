@@ -148,17 +148,19 @@ td strong{color:var(--primary-text)}
 .topic-group summary::-webkit-details-marker{display:none}
 .topic-group summary:before{content:'+';color:var(--primary);font-size:20px;font-weight:700;width:20px}
 .topic-group[open] summary:before{content:'−'}
-.topic-group summary>span:first-of-type{display:flex;align-items:center;gap:10px;flex:1}
+.topic-group summary>span:first-of-type{display:flex;align-items:center;gap:10px;flex:1;min-width:0;overflow-wrap:anywhere}
 .topic-group summary .muted{font-size:12px}
 .topic-summary-status{font-size:12px;color:var(--muted);white-space:nowrap}
 .subtopic-list{border-top:1px solid var(--border);padding:5px 15px}
 .subtopic{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}
 .subtopic:last-child{border-bottom:0}
+.subtopic>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
 .subtopic-index{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:700;flex:0 0 auto}
 .subtopic select{width:auto;min-width:135px;margin-left:auto;padding:7px 28px 7px 9px}
 .topic-parent-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;border-top:1px solid var(--border);padding:6px 10px}
 .topic-parent-controls select{max-width:160px}
-@media(max-width:760px){.topic-group summary{padding:12px}.subtopic-list{padding:4px 12px}.subtopic{gap:7px;padding:8px 0;font-size:12px}.subtopic select{flex:0 0 108px;width:108px;min-width:108px;min-height:36px;padding:5px 23px 5px 7px;font-size:11px}.topic-parent-controls select{max-width:145px}}
+@media(max-width:760px){html,body{overflow-x:hidden}main,#content,.card,.subject-group,.topic-group{min-width:0}.topic-group summary{padding:12px}.subtopic-list{padding:4px 12px}.subtopic{gap:7px;padding:8px 0;font-size:12px}.subtopic select{flex:0 0 108px;width:108px;min-width:108px;min-height:36px;padding:5px 23px 5px 7px;font-size:11px}.topic-parent-controls select{max-width:145px}.mobile-nav a{white-space:normal;text-align:center;overflow-wrap:anywhere}}
+@media(max-width:360px){.mobile-nav{gap:1px;padding-left:5px;padding-right:5px}.mobile-nav a{font-size:10px;gap:3px;min-height:50px}.mobile-nav a>span{font-size:10px}.mobile-nav svg{width:18px;height:18px}.subtopic select{flex-basis:100px;width:100px;min-width:100px;padding-right:20px}}
 @media(max-width:760px){.subject-group summary{padding:14px 12px;gap:9px}.subject-topics{padding:0 12px}.subject-info strong{font-size:15px}.subject-count{font-size:12px}}
 @media(max-width:760px){.daily-motivation{padding:23px 20px}.daily-motivation blockquote{font-size:18px;line-height:1.8}}
 .brand #mobile-location{display:none}
