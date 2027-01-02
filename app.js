@@ -187,6 +187,67 @@ function dashboard(){
 }
 function planPage(){const dates=Array.from({length:7},(_,i)=>Y.shift(Y.day(),i));return heading('Çalışma planım','Gününü hafiflet. Ne zaman, ne çalışacağını önceden bil.','generate','Haftalık plan oluştur')+'<div class="notice">'+esc(state.profile.target||'Hedefini ayarlardan ekleyebilirsin.')+' · '+studyLabel()+' · Günde '+state.profile.minutes+' dk. Plan, tamamlanmamış konularından hazırlanır; elle değiştirebilirsin.</div><div class="toolbar" style="margin-top:22px"><input aria-label="Plan tarihi" id="plan-date" type="date" value="'+planDate+'"><button class="button primary" data-action="task">+ Görev ekle</button><a href="#ayarlar" class="button">Plan ayarları</a></div><div class="tabs" style="max-width:100%;overflow:auto">'+dates.map(d=>'<button class="'+(d===planDate?'active':'')+'" data-action="plan-day" data-date="'+d+'">'+(d===Y.day()?'Bugün':dateText(d))+'</button>').join('')+'</div><section class="card"><div class="card-head"><h2>'+dateText(planDate)+' görevleri</h2><span class="tag">'+scoped('tasks').filter(t=>t.date===planDate).reduce((a,t)=>a+t.minutes,0)+' dk planlandı</span></div>'+tasksHTML(scoped('tasks').filter(t=>t.date===planDate))+'</section>';}
 function topicsPage(){return heading('Konu takibi','Dersine dokun, konularını gör ve ilerlemeni takip et.','topic','+ Konu ekle')+'<p class="notice">'+(compactTopicsPreview?'Sade konu görünümü açık: MEB kapsamındaki kazanımlar çalışılabilir ana konu başlıklarında birleştirildi.':'MEB 2027 YKS konu ve kazanım kapsamı ile LGS/İOKBS kapsamı temel alınır.')+' Eski ve özel konuların korunur. Gösterilen alan: <strong>'+studyLabel()+'</strong>.</p><div class="tabs">'+(Y.isScholarship(state.profile.exam)?['IOKBS']:state.profile.exam==='lgs'?['LGS']:state.profile.field==='dil'?['TYT','YDT']:['TYT','AYT']).map(t=>'<button data-action="topic-exam" data-value="'+t+'" aria-pressed="'+(topicExam===t)+'" class="'+(topicExam===t?'active':'')+'">'+t+'</button>').join('')+'</div><div class="toolbar"><input id="topic-search" aria-label="Konu veya ders ara" placeholder="Konu veya ders ara…" value="'+esc(topicSearch)+'"><select id="topic-status" aria-label="Konu durumuna göre filtrele"><option value="all">Tüm durumlar</option>'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((x,i)=>'<option value="'+i+'" '+(topicStatus===String(i)?'selected':'')+'>'+x+'</option>').join('')+'</select></div><section class="card" id="topic-list">'+topicList()+'</section>';}
+const compactSubtopicMap={
+ 'TYT Matematik':{
+  'temel kavramlar':['Sayı kümeleri ve sayı doğrusu','Tek-çift, pozitif-negatif sayılar','Ardışık sayılar ve işlem önceliği','Mutlak değer'],
+  'sayı basamakları':['Basamak ve sayı değeri','Sayı oluşturma','Çözümleme ve taban aritmetiği'],
+  'bölme ve bölünebilme':['Bölme algoritması','Bölünebilme kuralları','EBOB ve EKOK'],
+  'rasyonel sayılar':['Kesirlerde dört işlem','Ondalık gösterim','Sıralama ve sayı doğrusu'],
+  'üslü ve köklü ifadeler':['Üslü ifadelerin kuralları','Köklü ifadelerde işlemler','Ondalık ve bilimsel gösterim'],
+  'denklemler ve eşitsizlikler':['Birinci dereceden denklemler','Eşitsizlikler ve sayı aralıkları','Mutlak değerli denklemler'],
+  'oran ve orantı':['Doğru ve ters orantı','Oran-orantı problemleri','Birim oran'],
+  'problemler':['Sayı ve kesir problemleri','Yaş, yüzde ve kâr-zarar problemleri','Hareket, işçi ve karışım problemleri'],
+  'kümeler':['Küme gösterimi ve alt kümeler','Kümelerde birleşim, kesişim ve fark','Kartezyen çarpım'],
+  'fonksiyonlar':['Fonksiyon kavramı ve tanım kümesi','Fonksiyonlarda işlemler','Grafik ve tablo yorumlama'],
+  'olasılık':['Örnek uzay ve olay','Basit olasılık','Sayma ilkeleri']
+ },
+ 'TYT Türkçe':{
+  'sözcükte anlam':['Gerçek, mecaz ve terim anlam','Eş, zıt ve yakın anlam','Deyim ve atasözleri'],
+  'cümlede anlam':['Neden-sonuç, amaç-sonuç ve koşul','Öznel-nesnel yargı','Çıkarım ve cümle yorumu'],
+  'paragrafta anlam':['Konu, ana düşünce ve yardımcı düşünce','Paragrafın yapısı','Anlatım teknikleri ve düşünceyi geliştirme yolları'],
+  'sözcük türleri':['İsim, sıfat ve zamir','Zarf, edat, bağlaç ve ünlem','Fiil ve fiilimsi'],
+  'cümlenin ögeleri':['Yüklem ve özne','Nesne, dolaylı tümleç ve zarf tümleci','Öge bulma uygulamaları'],
+  'yazım kuralları':['Büyük harflerin kullanımı','Birleşik kelimeler ve ayrı yazım','Sayıların ve kısaltmaların yazımı'],
+  'noktalama işaretleri':['Virgül, nokta ve noktalı virgül','İki nokta, tırnak ve parantez','Noktalama uygulamaları'],
+  'anlatım bozuklukları':['Anlama dayalı bozukluklar','Yapıya dayalı bozukluklar','Cümle düzeltme uygulamaları']
+ },
+ 'TYT Geometri':{
+  'doğruda ve üçgende açılar':['Açı çeşitleri ve açı ölçüsü','Doğruda açılar','Üçgende açı özellikleri'],
+  'üçgenler':['Üçgende kenar bağıntıları','Eşlik ve benzerlik','Üçgende alan'],
+  'çokgenler ve dörtgenler':['Çokgenlerde açı','Dörtgenlerin özellikleri','Paralelkenar, dikdörtgen ve kare'],
+  'çember ve daire':['Çemberde açı ve uzunluk','Dairede alan ve çevre','Teğet ve kiriş'],
+  'katı cisimler':['Prizma ve küp','Silindir ve koni','Küre, alan ve hacim']
+ },
+ 'AYT Matematik':{
+  'fonksiyonlar':['Fonksiyon çeşitleri','Bileşke ve ters fonksiyon','Fonksiyon grafikleri'],
+  'polinomlar':['Polinom kavramı ve işlemler','Polinomlarda bölme','Çarpanlara ayırma ve kalan teoremi'],
+  'ikinci dereceden denklemler':['Kökler ve diskriminant','Kök-katsayı ilişkileri','İkinci dereceden eşitsizlikler'],
+  'trigonometri':['Yönlü açılar ve birim çember','Trigonometrik fonksiyonlar','Toplam-fark ve iki kat açı'],
+  'logaritma':['Üstel fonksiyon ve logaritma','Logaritma kuralları','Logaritmik denklemler'],
+  'diziler':['Dizi kavramı','Aritmetik ve geometrik diziler','Seriler'],
+  'limit':['Limit kavramı','Süreklilik','Belirsizlikler'],
+  'türev':['Türev tanımı ve kuralları','Artan-azalan fonksiyonlar','Maksimum-minimum problemleri'],
+  'integral':['Belirsiz integral','Belirli integral','Alan ve hacim uygulamaları']
+ },
+ 'LGS Matematik':{
+  'çarpanlar ve katlar':['Çarpan ve kat','EBOB-EKOK','Aralarında asal sayılar'],
+  'üslü ifadeler':['Üslü ifadelerin kuralları','Ondalık ve bilimsel gösterim'],
+  'kareköklü ifadeler':['Karekök kavramı','Köklü ifadelerde işlemler','Gerçek sayılar'],
+  'veri analizi':['Sütun, daire ve çizgi grafiği','Veri yorumlama','Ortalama ve açıklık'],
+  'cebirsel ifadeler ve özdeşlikler':['Cebirsel ifadeler','Özdeşlikler','Çarpanlara ayırma'],
+  'doğrusal denklemler':['Bir bilinmeyenli denklemler','Koordinat sistemi','Doğrusal ilişki ve grafik'],
+  'eşitsizlikler':['Eşitsizlik kurma','Sayı doğrusu','Problem uygulamaları'],
+  'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı','Üçgen alanı']
+ }
+};
+function compactSubtopics(topic){
+ if(!compactTopicsPreview)return [];
+ const subject=compactSubtopicMap[topic.subject],title=topic.title.toLocaleLowerCase('tr');
+ return subject?.[title]||[];
+}
+function topicStatusControl(topic){return '<select aria-label="'+esc(topic.title)+' durumu" data-topic="'+esc(topic.id)+'">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(topic.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select>';}
+function topicRow(topic){return '<div class="topic"><div><p class="muted">'+esc(topic.subject)+'</p><strong>'+esc(topic.title)+'</strong>'+(compactSubtopics(topic).length?'<p class="form-hint">'+compactSubtopics(topic).length+' alt başlık</p>':'')+'</div>'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div>';}
+function topicRows(topics){return topics.map(topic=>{const children=compactSubtopics(topic);if(!children.length)return topicRow(topic);return '<details class="topic-group"><summary><span><strong>'+esc(topic.title)+'</strong><span class="muted">'+children.length+' alt başlık</span></span><span class="topic-summary-status">'+(topic.status===2?'Tamamlandı':topic.status===1?'Çalışılıyor':'Başlanmadı')+'</span></summary><div class="subtopic-list">'+children.map((child,index)=>'<div class="subtopic"><span class="subtopic-index">'+(index+1)+'</span><span>'+esc(child)+'</span></div>').join('')+'</div><div class="topic-parent-controls">'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div></details>';}).join('');}
 function topicList(){
  const topics=visibleTopics();
  const filtered=topics.filter(t=>(Y.isScholarship(state.profile.exam)||t.subject.startsWith(topicExam))&&Y.inField(t.subject,state.profile.field,state.profile.exam)&&(!topicSearch||(t.title+' '+t.subject).toLocaleLowerCase('tr').includes(topicSearch.toLocaleLowerCase('tr')))&&(topicStatus==='all'||t.status===Number(topicStatus)));
@@ -196,7 +257,7 @@ function topicList(){
  const expanded=topicSearch?(groups.has(openSubject)?openSubject:groups.keys().next().value):openSubject;
  return '<div class="subject-list">'+[...groups].map(([subject,topics])=>{
   const all=topics.filter(t=>t.subject===subject),done=all.filter(t=>t.status===2).length;
-  const rows=topics.map(t=>'<div class="topic"><div><p class="muted">'+esc(t.subject)+'</p><strong>'+esc(t.title)+'</strong>'+(/^https:\/\/(?:ttkb|mufredat|tymm)\.meb\.gov\.tr\//.test(t.source||'')?'<p><a class="text-link" href="'+esc(t.source)+'" target="_blank" rel="noopener noreferrer">MEB kaynak belgesi</a></p>':'')+'</div><select aria-label="'+esc(t.title)+' durumu" data-topic="'+esc(t.id)+'">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(t.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select><button class="icon-button" data-action="delete-topic" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' konusunu sil">×</button></div>').join('');
+  const rows=compactTopicsPreview?topicRows(topics):topics.map(t=>'<div class="topic"><div><p class="muted">'+esc(t.subject)+'</p><strong>'+esc(t.title)+'</strong>'+(/^https:\/\/(?:ttkb|mufredat|tymm)\.meb\.gov\.tr\//.test(t.source||'')?'<p><a class="text-link" href="'+esc(t.source)+'" target="_blank" rel="noopener noreferrer">MEB kaynak belgesi</a></p>':'')+'</div><select aria-label="'+esc(t.title)+' durumu" data-topic="'+esc(t.id)+'">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(t.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select><button class="icon-button" data-action="delete-topic" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' konusunu sil">×</button></div>').join('');
   return '<details class="subject-group" name="subject-topics" data-subject="'+esc(subject)+'" '+(subject===expanded?'open':'')+'><summary><span class="subject-info"><strong>'+esc(subject)+'</strong><span class="subject-completion">'+done+' / '+all.length+' tamamlandı</span></span><span class="subject-count">'+topics.length+' '+(topicSearch||topicStatus!=='all'?'sonuç':'konu')+'</span><span class="subject-toggle" aria-hidden="true"></span></summary><div class="subject-topics">'+rows+'</div></details>';
  }).join('')+'</div>';
 }
