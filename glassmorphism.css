@@ -1,0 +1,67 @@
+/* Opt-in glass preview: /yks-yolu/?glass=1 */
+[data-glass-preview="true"] body {
+  background: radial-gradient(circle at 10% 0%, rgba(125, 112, 255, .28), transparent 38%),
+    radial-gradient(circle at 90% 20%, rgba(57, 185, 255, .18), transparent 34%), var(--bg);
+}
+[data-glass-preview="true"] .sidebar,
+[data-glass-preview="true"] .topbar,
+[data-glass-preview="true"] .card,
+[data-glass-preview="true"] .hero,
+[data-glass-preview="true"] .daily-motivation,
+[data-glass-preview="true"] .countdown-card,
+[data-glass-preview="true"] .pwa-update,
+[data-glass-preview="true"] #modal,
+[data-glass-preview="true"] .confirmation-dialog,
+[data-glass-preview="true"] #account-dialog,
+[data-glass-preview="true"] #admin-edit-dialog {
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 18px 48px rgba(20, 16, 60, .18), inset 0 1px 0 rgba(255, 255, 255, .18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+[data-glass-preview="true"] .sidebar,
+[data-glass-preview="true"] .topbar {
+  background: rgba(16, 18, 45, .42);
+}
+[data-glass-preview="true"] .card,
+[data-glass-preview="true"] .settings-card .theme-choice,
+[data-glass-preview="true"] .subject-group,
+[data-glass-preview="true"] .task,
+[data-glass-preview="true"] .note,
+[data-glass-preview="true"] .stat,
+[data-glass-preview="true"] .admin-student,
+[data-glass-preview="true"] .admin-record {
+  background: rgba(255, 255, 255, .11);
+  border-color: rgba(255, 255, 255, .24);
+}
+[data-glass-preview="true"] input,
+[data-glass-preview="true"] textarea,
+[data-glass-preview="true"] select,
+[data-glass-preview="true"] .button,
+[data-glass-preview="true"] .tabs button {
+  background: rgba(255, 255, 255, .13);
+  border-color: rgba(255, 255, 255, .3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+[data-glass-preview="true"] .button.primary,
+[data-glass-preview="true"] .mobile-nav {
+  background: rgba(255, 255, 255, .2);
+  border-color: rgba(255, 255, 255, .42);
+}
+[data-glass-preview="true"] .mobile-nav {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+[data-glass-preview="true"] .hero {
+  background: linear-gradient(135deg, rgba(50, 54, 120, .56), rgba(50, 54, 120, .28));
+}
+[data-glass-preview="true"][data-theme="night"] .card,
+[data-glass-preview="true"][data-theme="night"] .sidebar,
+[data-glass-preview="true"][data-theme="night"] .topbar,
+[data-glass-preview="true"][data-theme="night"] input,
+[data-glass-preview="true"][data-theme="night"] textarea,
+[data-glass-preview="true"][data-theme="night"] select {
+  background: rgba(255, 255, 255, .08);
+}
