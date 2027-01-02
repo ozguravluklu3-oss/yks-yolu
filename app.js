@@ -268,6 +268,12 @@ function topicAggregateStatus(topic){
  if(children.every(child=>child.status===2))return 2;
  return children.some(child=>child.status>0)?1:0;
 }
+function syncParentTopicStatus(childId){
+ const marker='--subtopic-',index=childId.indexOf(marker);if(index<1)return;
+ const parent=state.topics.find(topic=>topic.id===childId.slice(0,index));if(!parent)return;
+ const children=state.topics.filter(topic=>topic.id.startsWith(parent.id+marker));
+ parent.status=children.length&&children.every(child=>child.status===2)?2:children.some(child=>child.status>0)?1:0;
+}
 function topicStatusControl(topic){return '<select aria-label="'+esc(topic.title)+' durumu" data-topic="'+esc(topic.id)+'">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(topic.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select>';}
 function topicRow(topic){return '<div class="topic"><div><p class="muted">'+esc(topic.subject)+'</p><strong>'+esc(topic.title)+'</strong>'+(compactSubtopicLabels(topic).length?'<p class="form-hint">'+compactSubtopicLabels(topic).length+' alt başlık</p>':'')+'</div>'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div>';}
 function topicRows(topics){return topics.map(topic=>{const children=compactSubtopics(topic);if(!children.length)return topicRow(topic);return '<details class="topic-group"><summary><span><strong>'+esc(topic.title)+'</strong><span class="muted">'+children.length+' alt başlık</span></span><span class="topic-summary-status">'+(topicAggregateStatus(topic)===2?'Tamamlandı':topicAggregateStatus(topic)===1?'Çalışılıyor':'Başlanmadı')+'</span></summary><div class="subtopic-list">'+children.map((child,index)=>'<div class="subtopic"><span class="subtopic-index">'+(index+1)+'</span><span>'+esc(child.title)+'</span>'+topicStatusControl(child)+'</div>').join('')+'</div><div class="topic-parent-controls"><span class="muted">Alt başlıkların genel durumu</span><button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div></details>';}).join('');}
@@ -471,7 +477,7 @@ document.addEventListener('change',e=>{
  if(el.dataset.task){mutate(()=>state.tasks.find(t=>t.id===el.dataset.task).done=el.checked);render();}
  if(el.dataset.topic){
   openSubject=el.closest('.subject-group')?.dataset.subject||openSubject;
-  if(mutate(()=>state.topics.find(t=>t.id===el.dataset.topic).status=Number(el.value),inputAnchors.get(el))){
+  if(mutate(()=>{const topic=state.topics.find(t=>t.id===el.dataset.topic);if(!topic)return;topic.status=Number(el.value);if(isSubtopicRecord(topic))syncParentTopicStatus(topic.id);},inputAnchors.get(el))){
    $('#topic-list').innerHTML=topicList();
    [...document.querySelectorAll('[data-topic]')].find(x=>x.dataset.topic===el.dataset.topic)?.focus({preventScroll:true});
   }
