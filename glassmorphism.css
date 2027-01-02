@@ -1,4 +1,4 @@
-/* Opt-in glass preview: /yks-yolu/?glass=1 */
+/* Default layered glass UI. Use ?glass=0 for a plain fallback. */
 [data-glass-preview="true"] body {
   background: radial-gradient(circle at 10% 0%, rgba(125, 112, 255, .28), transparent 38%),
     radial-gradient(circle at 90% 20%, rgba(57, 185, 255, .18), transparent 34%), var(--bg);
