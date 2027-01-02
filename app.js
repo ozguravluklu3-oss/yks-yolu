@@ -68,11 +68,11 @@ function compactTopicIds(){
  return ids;
 }
 function visibleTopics(){
- if(!compactTopicsPreview)return state.topics;
+ if(!compactTopicsPreview)return state.topics.filter(topic=>!isSubtopicRecord(topic));
  const ids=compactTopicIds();
- return state.topics.filter(topic=>ids.has(topic.id)||(!topic.id.startsWith('meb-2026-')&&topic.subject in (Y.subjects||{})));
+ return state.topics.filter(topic=>ids.has(topic.id)||isSubtopicRecord(topic)||(!topic.id.startsWith('meb-2026-')&&topic.subject in (Y.subjects||{})));
 }
-function planState(){return compactTopicsPreview?{...state,topics:visibleTopics()}:state;}
+function planState(){return compactTopicsPreview?{...state,topics:studyTopics()}:state;}
 const titles={panel:'Öğrenci paneli',plan:'Çalışma planım',konular:'Konu takibi',takip:'Soru & denemeler',yanlislar:'Yanlış defterim',odak:'Odaklanma',ayarlar:'Hedefim ve ayarlar',kocum:'Koçum',yonetim:'Yönetici paneli'};
 const fieldNames={sayisal:'Sayısal',ea:'Eşit ağırlık',sozel:'Sözel',dil:'Dil'};
 const themes={
@@ -121,9 +121,9 @@ function mutate(fn,anchor){const old=structuredClone(state);fn();const cloud=win
 function empty(title,text,action,label){return '<div class="empty"><span class="empty-symbol" aria-hidden="true">✧</span><h3>'+title+'</h3><p>'+text+'</p>'+(action?'<button class="button" data-action="'+action+'">'+label+'</button>':'')+'</div>';}
 function heading(title,desc,action,label){return '<div class="heading"><div><p class="eyebrow">SENİN YOLUN, SENİN TEMPON</p><h1>'+title+'</h1><p class="muted">'+desc+'</p></div>'+(action?'<button class="button primary" data-action="'+action+'">'+label+'</button>':'')+'</div>';}
 function tasksHTML(tasks){return tasks.length?tasks.map(t=>'<div class="task '+(t.done?'completed':'')+'"><input aria-label="'+esc(t.title)+' tamamlandı" type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+'><div><strong>'+esc(t.title)+'</strong><span class="muted">'+esc(t.subject)+' · '+t.minutes+' dk</span></div><button class="icon-button" data-action="delete-task" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' görevini sil">×</button></div>').join(''):empty('Bugün için temiz bir sayfa','Bir görev ekle veya hedefine göre haftalık planını oluştur.','task','İlk görevimi ekle');}
-function completion(){const topics=visibleTopics(),a=topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam));return {all:a.length,done:a.filter(t=>t.status===2).length};}
+function completion(){const topics=studyTopics(),a=topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam));return {all:a.length,done:a.filter(t=>t.status===2).length};}
 function weekHTML(){const days=Array.from({length:7},(_,i)=>Y.shift(Y.day(),i-6));const values=days.map(d=>scoped('sessions').filter(s=>s.date===d).reduce((a,s)=>a+s.minutes,0));const max=Math.max(30,...values);return '<div class="week">'+days.map((d,i)=>'<div class="day"><small>'+values[i]+' dk</small><div class="bar" style="height:'+Math.max(3,values[i]/max*95)+'px"></div><span>'+new Date(d+'T12:00:00+03:00').toLocaleDateString('tr-TR',{weekday:'short'})+'</span></div>').join('')+'</div>';}
-function progressHTML(){const topics=visibleTopics(),subs=[...new Set(topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam)).map(t=>t.subject))];return subs.slice(0,state.profile.exam!=='yks'?8:5).map(sub=>{const all=topics.filter(t=>t.subject===sub),done=all.filter(t=>t.status===2).length;return '<div class="progress-row"><div class="row-between">'+esc(sub)+'<span>'+done+' / '+all.length+' konu</span></div><div class="progress"><span style="width:'+Math.round(done/all.length*100)+'%"></span></div></div>';}).join('');}
+function progressHTML(){const topics=studyTopics(),subs=[...new Set(topics.filter(t=>Y.inField(t.subject,state.profile.field,state.profile.exam)).map(t=>t.subject))];return subs.slice(0,state.profile.exam!=='yks'?8:5).map(sub=>{const all=topics.filter(t=>t.subject===sub),done=all.filter(t=>t.status===2).length;return '<div class="progress-row"><div class="row-between">'+esc(sub)+'<span>'+done+' / '+all.length+' konu</span></div><div class="progress"><span style="width:'+Math.round(done/all.length*100)+'%"></span></div></div>';}).join('');}
 function reviewCardHTML(){
  const q=window.YKSEnhancements.reviewQueue(state);
  return '<section class="card enhancement-card"><div class="card-head"><div><p class="eyebrow">AKILLI TEKRAR</p><h2>Bugün yeniden bakabileceklerin</h2></div><span class="tag">'+q.total+' öneri</span></div><p class="muted">Yanlış defterindeki zamanı gelen sorular ve tamamlanmamış konular plana öncelikli eklenir.</p>'+(q.total?'<div class="review-preview">'+q.notes.slice(0,3).map(n=>'<span class="tag">'+esc(n.subject)+' · '+esc(n.title)+'</span>').concat(q.topics.slice(0,3).map(t=>'<span class="tag">'+esc(t.subject)+' · '+esc(t.title)+'</span>')).join('')+'</div><button class="button" data-action="smart-review">Tekrarları haftalık plana ekle</button>':'<p class="success">Bugün için bekleyen akıllı tekrarın yok.</p>')+'</section>';
@@ -186,7 +186,7 @@ function dashboard(){
  (state.profile.name?'':'<div class="notice">Seni tanıyalım: <a class="text-link" href="#ayarlar">Sınavını, adını, hedefini ve günlük çalışma süreni ayarla.</a></div>')+dailyMotivationHTML();
 }
 function planPage(){const dates=Array.from({length:7},(_,i)=>Y.shift(Y.day(),i));return heading('Çalışma planım','Gününü hafiflet. Ne zaman, ne çalışacağını önceden bil.','generate','Haftalık plan oluştur')+'<div class="notice">'+esc(state.profile.target||'Hedefini ayarlardan ekleyebilirsin.')+' · '+studyLabel()+' · Günde '+state.profile.minutes+' dk. Plan, tamamlanmamış konularından hazırlanır; elle değiştirebilirsin.</div><div class="toolbar" style="margin-top:22px"><input aria-label="Plan tarihi" id="plan-date" type="date" value="'+planDate+'"><button class="button primary" data-action="task">+ Görev ekle</button><a href="#ayarlar" class="button">Plan ayarları</a></div><div class="tabs" style="max-width:100%;overflow:auto">'+dates.map(d=>'<button class="'+(d===planDate?'active':'')+'" data-action="plan-day" data-date="'+d+'">'+(d===Y.day()?'Bugün':dateText(d))+'</button>').join('')+'</div><section class="card"><div class="card-head"><h2>'+dateText(planDate)+' görevleri</h2><span class="tag">'+scoped('tasks').filter(t=>t.date===planDate).reduce((a,t)=>a+t.minutes,0)+' dk planlandı</span></div>'+tasksHTML(scoped('tasks').filter(t=>t.date===planDate))+'</section>';}
-function topicsPage(){return heading('Konu takibi','Dersine dokun, konularını gör ve ilerlemeni takip et.','topic','+ Konu ekle')+'<p class="notice">'+(compactTopicsPreview?'Sade konu görünümü açık: MEB kapsamındaki kazanımlar çalışılabilir ana konu başlıklarında birleştirildi.':'MEB 2027 YKS konu ve kazanım kapsamı ile LGS/İOKBS kapsamı temel alınır.')+' Eski ve özel konuların korunur. Gösterilen alan: <strong>'+studyLabel()+'</strong>.</p><div class="tabs">'+(Y.isScholarship(state.profile.exam)?['IOKBS']:state.profile.exam==='lgs'?['LGS']:state.profile.field==='dil'?['TYT','YDT']:['TYT','AYT']).map(t=>'<button data-action="topic-exam" data-value="'+t+'" aria-pressed="'+(topicExam===t)+'" class="'+(topicExam===t?'active':'')+'">'+t+'</button>').join('')+'</div><div class="toolbar"><input id="topic-search" aria-label="Konu veya ders ara" placeholder="Konu veya ders ara…" value="'+esc(topicSearch)+'"><select id="topic-status" aria-label="Konu durumuna göre filtrele"><option value="all">Tüm durumlar</option>'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((x,i)=>'<option value="'+i+'" '+(topicStatus===String(i)?'selected':'')+'>'+x+'</option>').join('')+'</select></div><section class="card" id="topic-list">'+topicList()+'</section>';}
+function topicsPage(){return heading('Konu takibi','Dersine dokun, konularını gör ve ilerlemeni takip et.','topic','+ Konu ekle')+'<p class="notice">'+(compactTopicsPreview?'Sade konu görünümü açık: MEB kapsamındaki kazanımlar çalışılabilir ana konu başlıklarında birleştirildi.':'2027 YKS ve 2027 LGS kapsamları; İOKBS için yayımlanmış son 2026 kapsamı temel alınır.')+' Eski ve özel konuların korunur. Gösterilen alan: <strong>'+studyLabel()+'</strong>.</p><div class="tabs">'+(Y.isScholarship(state.profile.exam)?['IOKBS']:state.profile.exam==='lgs'?['LGS']:state.profile.field==='dil'?['TYT','YDT']:['TYT','AYT']).map(t=>'<button data-action="topic-exam" data-value="'+t+'" aria-pressed="'+(topicExam===t)+'" class="'+(topicExam===t?'active':'')+'">'+t+'</button>').join('')+'</div><div class="toolbar"><input id="topic-search" aria-label="Konu veya ders ara" placeholder="Konu veya ders ara…" value="'+esc(topicSearch)+'"><select id="topic-status" aria-label="Konu durumuna göre filtrele"><option value="all">Tüm durumlar</option>'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((x,i)=>'<option value="'+i+'" '+(topicStatus===String(i)?'selected':'')+'>'+x+'</option>').join('')+'</select></div><section class="card" id="topic-list">'+topicList()+'</section>';}
 const compactSubtopicMap={
  'TYT Matematik':{
   'temel kavramlar':['Sayı kümeleri ve sayı doğrusu','Tek-çift, pozitif-negatif sayılar','Ardışık sayılar ve işlem önceliği','Mutlak değer'],
@@ -240,17 +240,41 @@ const compactSubtopicMap={
   'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı','Üçgen alanı']
  }
 };
-function compactSubtopics(topic){
- if(!compactTopicsPreview)return [];
+const isSubtopicRecord=topic=>topic?.id?.includes('--subtopic-');
+function compactSubtopicLabels(topic){
+ if(!compactTopicsPreview||isSubtopicRecord(topic))return [];
  const subject=compactSubtopicMap[topic.subject],title=topic.title.toLocaleLowerCase('tr');
  return subject?.[title]||[];
 }
+function subtopicId(topic,index){return topic.id+'--subtopic-'+index;}
+function compactSubtopics(topic){
+ return compactSubtopicLabels(topic).map((label,index)=>state.topics.find(child=>child.id===subtopicId(topic,index))||{id:subtopicId(topic,index),subject:topic.subject,title:label,status:0});
+}
+function ensureCompactSubtopicRecords(){
+ if(!compactTopicsPreview)return;
+ const additions=[];
+ for(const topic of state.topics.filter(topic=>!isSubtopicRecord(topic))){
+  compactSubtopicLabels(topic).forEach((label,index)=>{if(!state.topics.some(child=>child.id===subtopicId(topic,index)))additions.push({id:subtopicId(topic,index),subject:topic.subject,title:label,status:0});});
+ }
+ if(additions.length)mutate(()=>state.topics.push(...additions));
+}
+function studyTopics(){
+ if(compactTopicsPreview)ensureCompactSubtopicRecords();
+ const all=visibleTopics(),parents=all.filter(topic=>!isSubtopicRecord(topic));
+ return parents.filter(topic=>!compactSubtopicLabels(topic).length).concat(all.filter(isSubtopicRecord));
+}
+function topicAggregateStatus(topic){
+ const children=compactSubtopics(topic);if(!children.length)return topic.status;
+ if(children.every(child=>child.status===2))return 2;
+ return children.some(child=>child.status>0)?1:0;
+}
 function topicStatusControl(topic){return '<select aria-label="'+esc(topic.title)+' durumu" data-topic="'+esc(topic.id)+'">'+['Başlanmadı','Çalışılıyor','Tamamlandı'].map((s,i)=>'<option value="'+i+'" '+(topic.status===i?'selected':'')+'>'+s+'</option>').join('')+'</select>';}
-function topicRow(topic){return '<div class="topic"><div><p class="muted">'+esc(topic.subject)+'</p><strong>'+esc(topic.title)+'</strong>'+(compactSubtopics(topic).length?'<p class="form-hint">'+compactSubtopics(topic).length+' alt başlık</p>':'')+'</div>'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div>';}
-function topicRows(topics){return topics.map(topic=>{const children=compactSubtopics(topic);if(!children.length)return topicRow(topic);return '<details class="topic-group"><summary><span><strong>'+esc(topic.title)+'</strong><span class="muted">'+children.length+' alt başlık</span></span><span class="topic-summary-status">'+(topic.status===2?'Tamamlandı':topic.status===1?'Çalışılıyor':'Başlanmadı')+'</span></summary><div class="subtopic-list">'+children.map((child,index)=>'<div class="subtopic"><span class="subtopic-index">'+(index+1)+'</span><span>'+esc(child)+'</span></div>').join('')+'</div><div class="topic-parent-controls">'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div></details>';}).join('');}
+function topicRow(topic){return '<div class="topic"><div><p class="muted">'+esc(topic.subject)+'</p><strong>'+esc(topic.title)+'</strong>'+(compactSubtopicLabels(topic).length?'<p class="form-hint">'+compactSubtopicLabels(topic).length+' alt başlık</p>':'')+'</div>'+topicStatusControl(topic)+'<button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div>';}
+function topicRows(topics){return topics.map(topic=>{const children=compactSubtopics(topic);if(!children.length)return topicRow(topic);return '<details class="topic-group"><summary><span><strong>'+esc(topic.title)+'</strong><span class="muted">'+children.length+' alt başlık</span></span><span class="topic-summary-status">'+(topicAggregateStatus(topic)===2?'Tamamlandı':topicAggregateStatus(topic)===1?'Çalışılıyor':'Başlanmadı')+'</span></summary><div class="subtopic-list">'+children.map((child,index)=>'<div class="subtopic"><span class="subtopic-index">'+(index+1)+'</span><span>'+esc(child.title)+'</span>'+topicStatusControl(child)+'</div>').join('')+'</div><div class="topic-parent-controls"><span class="muted">Alt başlıkların genel durumu</span><button class="icon-button" data-action="delete-topic" data-id="'+esc(topic.id)+'" aria-label="'+esc(topic.title)+' konusunu sil">×</button></div></details>';}).join('');}
 function topicList(){
+ if(compactTopicsPreview)ensureCompactSubtopicRecords();
  const topics=visibleTopics();
- const filtered=topics.filter(t=>(Y.isScholarship(state.profile.exam)||t.subject.startsWith(topicExam))&&Y.inField(t.subject,state.profile.field,state.profile.exam)&&(!topicSearch||(t.title+' '+t.subject).toLocaleLowerCase('tr').includes(topicSearch.toLocaleLowerCase('tr')))&&(topicStatus==='all'||t.status===Number(topicStatus)));
+ const filtered=topics.filter(t=>!isSubtopicRecord(t)&&(Y.isScholarship(state.profile.exam)||t.subject.startsWith(topicExam))&&Y.inField(t.subject,state.profile.field,state.profile.exam)&&(!topicSearch||(t.title+' '+t.subject).toLocaleLowerCase('tr').includes(topicSearch.toLocaleLowerCase('tr')))&&(topicStatus==='all'||t.status===Number(topicStatus)));
  if(!filtered.length)return empty('Bu filtrede konu yok','Farklı bir arama deneyebilir veya yeni konu ekleyebilirsin.','topic','Konu ekle');
  const groups=new Map();
  for(const topic of filtered){if(!groups.has(topic.subject))groups.set(topic.subject,[]);groups.get(topic.subject).push(topic);}
