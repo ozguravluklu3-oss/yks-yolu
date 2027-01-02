@@ -229,6 +229,175 @@ const compactSubtopicMap={
   'türev':['Türev tanımı ve kuralları','Artan-azalan fonksiyonlar','Maksimum-minimum problemleri'],
   'integral':['Belirsiz integral','Belirli integral','Alan uygulamaları','Hacim ve dönüşüm uygulamaları']
  },
+ 'TYT Fizik':{
+  'fizik bilimine giriş':['Fiziğin alt dalları ve uygulama alanları','Fiziksel nicelikler ve birimler','Bilimsel araştırma merkezleri'],
+  'madde ve özellikleri':['Özkütle ve dayanıklılık','Katı, sıvı ve gazlarda basınç','Kaldırma kuvveti'],
+  'hareket ve kuvvet':['Vektörler ve bağıl hareket','Hareket türleri ve grafikler','Newton yasaları ve sürtünme','Denge ve basit makineler'],
+  'iş, güç ve enerji':['İş, güç ve mekanik enerji','Enerji korunumu ve dönüşümleri','Verim ve günlük hayat uygulamaları'],
+  'ısı ve sıcaklık':['Isı, sıcaklık ve öz ısı','Hâl değişimi ve ısı alışverişi','Genleşme ve ısı yalıtımı'],
+  'elektrik':['Elektrik yükleri ve elektrostatik','Elektrik akımı, direnç ve devreler','Manyetik alan ve elektromanyetik etkiler'],
+  'optik':['Aydınlanma ve gölge','Yansıma ve aynalar','Kırılma, mercekler ve görüntü']
+ },
+ 'AYT Fizik':{
+  'vektörler ve kuvvet':['Vektörler ve kuvvet dengesi','Tork ve denge','Kütle merkezi ve basit makineler'],
+  'hareket ve enerji':['Bir ve iki boyutta hareket','İş, enerji ve momentum','Çembersel hareket','Kütle çekim ve Kepler yasaları'],
+  'elektrik ve manyetizma':['Elektrik alan ve potansiyel','Elektrik akımı ve devreler','Manyetik alan ve manyetik kuvvet','İndüksiyon, alternatif akım ve transformatörler'],
+  'dalgalar':['Dalgaların temel özellikleri','Yay ve su dalgaları','Ses dalgaları ve Doppler','Elektromanyetik dalgalar'],
+  'modern fizik':['Özel görelilik','Kuantum ve fotoelektrik olay','Atom fiziği ve enerji düzeyleri','Nükleer fizik ve radyoaktivite']
+ },
+ 'TYT Kimya':{
+  'kimya bilimi':['Kimyanın temel kavramları ve alt disiplinleri','Laboratuvar güvenliği ve kimyasal maddeler','Kimyasal ölçme ve semboller'],
+  'atom ve periyodik sistem':['Atomun yapısı ve izotoplar','Elektron dizilimi ve orbitaller','Periyodik tablo ve periyodik özellikler'],
+  'kimyasal türler arası etkileşimler':['İyonik, kovalent ve metalik bağlar','Moleküller arası etkileşimler','Lewis yapıları ve polarite'],
+  'maddenin hâlleri':['Katılar ve sıvıların özellikleri','Gazlar ve gaz yasaları','Hâl değişimleri ve buhar basıncı'],
+  'karışımlar':['Homojen ve heterojen karışımlar','Çözünürlük ve derişim','Karışımları ayırma yöntemleri'],
+  'asit, baz ve tuz':['Asit ve bazların özellikleri','pH, indikatörler ve nötrleşme','Tuzlar ve günlük hayat uygulamaları']
+ },
+ 'TYT Biyoloji':{
+  'canlıların ortak özellikleri':['Hücresel yapı ve organizasyon','Metabolizma ve enerji kullanımı','Homeostazi, büyüme ve üreme'],
+  'hücre':['Hücrenin temel yapısı','Organeller ve görevleri','Hücre zarından madde geçişleri'],
+  'canlıların sınıflandırılması':['Sınıflandırma ölçütleri','Üç üst âlem ve canlı grupları','Biyoçeşitlilik ve canlıların özellikleri'],
+  'hücre bölünmeleri':['Hücre döngüsü ve mitoz','Mayoz ve eşeyli üreme','Eşeysiz üreme ve büyüme'],
+  'kalıtım':['DNA, gen ve kromozom','Mendel ilkeleri ve çaprazlamalar','Mutasyon, modifikasyon ve biyoteknoloji'],
+  'ekoloji':['Ekosistem bileşenleri ve besin zinciri','Madde döngüleri ve enerji akışı','Popülasyon, komünite ve çevre sorunları']
+ },
+ 'TYT Tarih':{
+  'tarih ve zaman':['Tarih biliminin yöntemi','Takvimler ve kronoloji','Tarihî kaynakları değerlendirme'],
+  'ilk ve orta çağ uygarlıkları':['İlk Çağ medeniyetleri','İslamiyet öncesi Türkler','Orta Çağ devletleri ve kültürleri'],
+  'türk tarihi':['İlk Türk devletleri','Türklerin İslamiyet’i kabulü','Türk-İslam devletleri ve kültür'],
+  'osmanlı tarihi':['Osmanlı kuruluşu ve yükselişi','Osmanlı devlet teşkilatı ve kültürü','Değişim, duraklama ve dağılma'],
+  'millî mücadele':['Mondros ve işgaller','Kongreler, TBMM ve cepheler','Antlaşmalar ve bağımsızlık'],
+  'atatürk ilkeleri':['Atatürk ilkeleri','İnkılaplar ve yenilikler','Cumhuriyet dönemi dış politika']
+ },
+ 'TYT Coğrafya':{
+  'harita bilgisi':['Harita türleri ve ölçek','Koordinat sistemi ve konum','Harita okuma ve grafikler'],
+  'iklim bilgisi':['Atmosfer ve hava olayları','İklim elemanları ve iklim tipleri','Türkiye’nin iklimi ve bitki örtüsü'],
+  'yer şekilleri':['İç ve dış kuvvetler','Kayaçlar, toprak ve akarsular','Türkiye’nin yer şekilleri'],
+  'nüfus ve yerleşme':['Nüfusun özellikleri ve dağılışı','Göçler ve nüfus politikaları','Yerleşme türleri ve şehirleşme'],
+  'doğal afetler':['Deprem, heyelan ve kaya düşmesi','Sel, taşkın ve kuraklık','Afet yönetimi ve çevre bilinci']
+ },
+ 'TYT Felsefe':{
+  'felsefeye giriş':['Felsefenin anlamı ve özellikleri','Felsefi düşüncenin özellikleri','Felsefenin bilim ve dinle ilişkisi'],
+  'bilgi felsefesi':['Bilginin imkânı ve kaynağı','Doğruluk, gerçeklik ve temellendirme','Bilgi türleri ve görüşler'],
+  'varlık felsefesi':['Varlık ve oluş problemi','Varlığın yapısı hakkındaki görüşler','Bilim ve felsefede varlık'],
+  'ahlak felsefesi':['İyi, kötü ve özgürlük','Evrensel ahlak yasası','Sorumluluk, erdem ve mutluluk']
+ },
+ 'TYT Din Kültürü':{
+  'bilgi ve inanç':['Bilgi kaynakları ve iman','İman-İslam ilişkisi','Allah’ın varlığı ve birliği'],
+  'din ve islam':['İslam’ın inanç, ibadet ve ahlak boyutu','İbadetlerin amacı ve temel ilkeleri','Kur’an ve sünnet'],
+  'ahlak ve değerler':['Ahlaki tutum ve davranışlar','İslam’da adalet ve sorumluluk','Değerlerin birey ve toplum hayatı']
+ },
+ 'AYT Geometri':{
+  'analitik geometri':['Doğrunun analitik incelenmesi','Çemberin analitik incelenmesi','Koordinat düzleminde dönüşümler'],
+  'çember ve daire':['Çemberde açı ve uzunluk','Dairede alan ve çevre','Teğet, kiriş ve kesen'],
+  'dönüşüm geometrisi':['Öteleme ve yansıma','Dönme ve simetri','Dönüşümlerin koordinat gösterimi'],
+  'katı cisimler':['Prizma ve piramit','Silindir ve koni','Küre, alan ve hacim']
+ },
+ 'AYT Kimya':{
+  'modern atom teorisi':['Atom modelleri ve kuantum sayıları','Elektron dizilimi ve periyodik özellikler','Gazların kinetik teorisi'],
+  'gazlar':['Gaz yasaları ve ideal gaz','Kinetik teori ve gerçek gazlar','Gaz karışımları ve kısmi basınç'],
+  'çözeltiler':['Çözücü-çözünen ve çözünürlük','Derişim hesapları','Koligatif özellikler'],
+  'kimyasal tepkimelerde enerji ve hız':['Tepkime entalpisi','Tepkime hızı ve hız bağıntısı','Aktivasyon enerjisi ve katalizör'],
+  'kimyasal denge':['Denge sabiti ve dengeye etki edenler','Asit-baz dengesi','Çözünürlük dengesi'],
+  'elektrokimya':['Redoks ve yükseltgenme basamakları','Galvanik ve elektrolitik hücreler','Elektroliz ve pil uygulamaları'],
+  'organik kimya':['Organik bileşiklerin yapısı','Hidrokarbonlar ve fonksiyonel gruplar','Organik tepkimeler ve polimerler']
+ },
+ 'AYT Biyoloji':{
+  'insan fizyolojisi':['Sinir ve endokrin sistem','Destek-hareket ve sindirim sistemleri','Dolaşım, solunum ve boşaltım'],
+  'komünite ve popülasyon ekolojisi':['Popülasyon dinamikleri','Komünite ilişkileri ve süksesyon','Ekosistem ve biyomlar'],
+  'genden proteine':['DNA’nın eşlenmesi ve RNA','Protein sentezi ve genetik şifre','Gen mühendisliği ve biyoteknoloji'],
+  'canlılarda enerji dönüşümleri':['Fotosentez','Kemosentez','Hücresel solunum ve fermantasyon'],
+  'bitki biyolojisi':['Bitkisel dokular ve organlar','Bitkilerde taşıma ve beslenme','Bitkilerde üreme ve büyüme']
+ },
+ 'AYT Edebiyat':{
+  'şiir bilgisi':['Nazım biçimleri ve türleri','Ahenk, ölçü ve kafiye','Şiir yorumlama'],
+  'edebî sanatlar':['Söz sanatları','Edebî akımlar ve anlayışlar','Metin türlerinde anlatım'],
+  'islamiyet öncesi edebiyat':['Sözlü dönem ürünleri','Geçiş dönemi eserleri','Destanlar ve yazıtlar'],
+  'divan edebiyatı':['Divan şiirinin özellikleri','Nazım şekilleri ve mazmunlar','Divan nesri ve sanatçıları'],
+  'halk edebiyatı':['Anonim halk edebiyatı','Âşık ve tekke edebiyatı','Halk şiiri biçimleri'],
+  'tanzimat edebiyatı':['Tanzimat dönemi özellikleri','Birinci ve ikinci dönem sanatçıları','Roman, tiyatro ve şiir'],
+  'cumhuriyet dönemi edebiyatı':['Cumhuriyet şiiri ve hikâyesi','Cumhuriyet romanı ve tiyatrosu','Edebî topluluklar ve sanatçılar']
+ },
+ 'AYT Tarih':{
+  'osmanlı tarihi':['Kuruluş, yükseliş ve klasik dönem','Değişim ve ıslahatlar','Dağılma dönemi ve savaşlar'],
+  'millî mücadele':['Mondros’tan kongrelere','TBMM ve Kurtuluş Savaşı','Lozan ve Cumhuriyet’e geçiş'],
+  'türk inkılabı':['Siyasi ve hukuki inkılaplar','Eğitim, kültür ve toplumsal inkılaplar','Atatürk ilkeleri ve dış politika'],
+  'çağdaş türk ve dünya tarihi':['İki dünya savaşı arası dönem','II. Dünya Savaşı ve sonrası','Türkiye ve dünyada güncel gelişmeler']
+ },
+ 'AYT Coğrafya':{
+  'doğal sistemler':['Doğal kaynaklar ve arazi kullanımı','Ekosistemler ve biyoçeşitlilik','Türkiye’nin doğal sistemleri'],
+  'beşerî sistemler':['Nüfus, göç ve yerleşme','Ekonomik faaliyetler ve sektörler','Türkiye’nin beşerî özellikleri'],
+  'küresel ortam':['Bölgeler ve ülkeler','Küresel ticaret ve ulaşım','Jeopolitik ve enerji kaynakları'],
+  'çevre ve toplum':['Çevre sorunları','Doğal afetler ve sürdürülebilirlik','Planlama ve çevre politikaları']
+ },
+ 'AYT Felsefe Grubu':{
+  'psikoloji':['Psikolojinin konusu ve yöntemleri','Gelişim, öğrenme ve bellek','Kişilik, ruh sağlığı ve sosyal davranış'],
+  'sosyoloji':['Toplum ve kültür','Toplumsal yapı ve değişme','Kurumlar, tabakalaşma ve iletişim'],
+  'mantık':['Kavram ve terim','Önerme ve akıl yürütme','Kıyas, safsata ve sembolik mantık']
+ },
+ 'AYT Din Kültürü':{
+  'inanç':['İslam’da varlık ve bilgi','İman esasları','Düşünce ekolleri'],
+  'islam düşüncesi':['İslam düşüncesinde yorumlar','Tasavvuf ve ahlak','İslam medeniyetinde bilim ve sanat'],
+  'dinler tarihi':['Yahudilik ve Hristiyanlık','İslam ve diğer dinlerle ilişkiler','Dinlerde ibadet ve ahlak']
+ },
+ 'YDT İngilizce':{
+  'kelime bilgisi':['Sözcük anlamı ve eş anlam','Bağlamdan kelime çıkarımı','Kalıp ifadeler ve phrasal verbs'],
+  'dil bilgisi':['Zamanlar ve yardımcı fiiller','Cümle yapıları ve bağlaçlar','Modals, conditionals ve passive'],
+  'cümle tamamlama':['Bağlama uygun cümle seçimi','Neden-sonuç ve karşıtlık','Cümle akışı ve anlam bütünlüğü'],
+  'çeviri':['Türkçeden İngilizceye çeviri','İngilizceden Türkçeye çeviri','Yapı ve anlam eşdeğerliği'],
+  'paragraf ve okuduğunu anlama':['Ana fikir ve yardımcı fikir','Çıkarım, referans ve bağlam','Paragraf tamamlama ve akış']
+ },
+ 'LGS Türkçe':{
+  'sözcükte anlam':['Gerçek, mecaz ve terim anlam','Söz grupları ve deyimler','Sözcükler arası anlam ilişkileri'],
+  'cümlede anlam':['Neden-sonuç, amaç-sonuç ve koşul','Öznel-nesnel ve duygu anlamı','Cümle yorumu ve çıkarım'],
+  'paragrafta anlam':['Konu, ana fikir ve yardımcı fikir','Paragraf yapısı ve akışı','Anlatım biçimleri ve düşünceyi geliştirme'],
+  'sözel mantık ve görsel okuma':['Tablo ve grafik yorumlama','Sıralama ve eşleştirme','Görselden çıkarım yapma'],
+  'fiilimsiler':['İsim-fiil, sıfat-fiil ve zarf-fiil','Fiilimsi ekleri','Fiilimsi ve cümle ilişkisi'],
+  'cümlenin ögeleri':['Yüklem ve özne','Nesne ve tümleçler','Öge bulma uygulamaları'],
+  'fiilde çatı':['Özne-yüklem ilişkisi','Nesne-yüklem ilişkisi','Çatı özelliklerini yorumlama'],
+  'cümle türleri':['Yapısına göre cümleler','Yüklemin türüne göre cümleler','Anlamına göre cümleler'],
+  'yazım kuralları':['Büyük harf ve birleşik kelimeler','Eklerin ve sayıların yazımı','Kısaltmaların yazımı'],
+  'noktalama işaretleri':['Nokta, virgül ve noktalı virgül','İki nokta, tırnak ve parantez','Noktalama uygulamaları'],
+  'metin türleri':['Hikâye edici metinler','Bilgilendirici metinler','Şiir ve günlük metinler'],
+  'söz sanatları':['Benzetme ve kişileştirme','Konuşturma, abartma ve karşıtlık','Metinde söz sanatını bulma']
+ },
+ 'LGS Fen Bilimleri':{
+  'mevsimler ve iklim':['Dünya’nın hareketleri ve mevsimler','İklim ve hava olayları','İklim değişikliği'],
+  'dna ve genetik kod':['DNA’nın yapısı ve eşlenmesi','Kalıtım ve çaprazlamalar','Mutasyon, modifikasyon ve biyoteknoloji'],
+  'basınç':['Katı basıncı','Sıvı basıncı','Gaz basıncı ve günlük hayat'],
+  'madde ve endüstri':['Periyodik sistem','Kimyasal tepkimeler','Asit, baz ve kimyasal değişim'],
+  'basit makineler':['Kaldıraç ve makara','Eğik düzlem ve çıkrık','Basit makinelerde iş ve kuvvet'],
+  'enerji dönüşümleri ve çevre bilimi':['Besin zinciri ve enerji akışı','Madde döngüleri','Sürdürülebilir çevre'],
+  'elektrik yükleri ve elektrik enerjisi':['Elektriklenme ve yükler','Elektrik devreleri','Elektrik enerjisinin dönüşümü']
+ },
+ 'LGS T.C. İnkılap Tarihi ve Atatürkçülük':{
+  'bir kahraman doğuyor':['Mustafa Kemal’in çocukluğu ve eğitimi','Fikir hayatının oluşumu','Askerlik hayatı ve kişiliği'],
+  'millî uyanış: bağımsızlık yolunda atılan adımlar':['I. Dünya Savaşı ve Mondros','İşgaller ve cemiyetler','Kongreler ve millî irade'],
+  'millî bir destan: ya istiklal ya ölüm!':['TBMM’nin açılması','Kurtuluş Savaşı cepheleri','Antlaşmalar ve bağımsızlık'],
+  'atatürkçülük ve çağdaşlaşan türkiye':['Atatürk ilkeleri','İnkılaplar','Cumhuriyetin kazanımları'],
+  'demokratikleşme çabaları':['Çok partili hayata geçiş','Demokratikleşme adımları','İç politika gelişmeleri'],
+  'atatürk dönemi türk dış politikası':['Millî dış politika','Musul ve Hatay meseleleri','Balkan ve Sadabat paktları'],
+  'atatürk’ün ölümü ve sonrası':['Atatürk’ün vefatı','II. Dünya Savaşı yılları','Türkiye’de çok partili dönem']
+ },
+ 'LGS Din Kültürü ve Ahlak Bilgisi':{
+  'kader inancı':['Kader ve kaza','İrade, sorumluluk ve tevekkül','Kaderle ilgili yanlış anlayışlar'],
+  'zekât ve sadaka':['Zekâtın şartları','Sadaka ve infak','Paylaşma ve sosyal dayanışma'],
+  'din ve hayat':['Din, birey ve toplum','İslam’da ibadet ve ahlak','Haramlar ve helaller'],
+  'hz. muhammed’in örnekliği':['Peygamberimizin hayatı','Merhamet, adalet ve güven','Sünnet ve örneklik'],
+  'kur’an-ı kerim ve özellikleri':['Kur’an’ın ana konuları','Kur’an’ın korunması ve anlaşılması','Kur’an’ı okuma adabı']
+ },
+ 'LGS İngilizce':{
+  'friendship':['Describing friends and relationships','Accepting and refusing','Making invitations'],
+  'teen life':['Daily routines and preferences','Activities and frequency','Comparing teen lives'],
+  'in the kitchen':['Food and cooking verbs','Recipes and instructions','Quantity and preferences'],
+  'on the phone':['Phone conversations','Making and changing plans','Leaving messages'],
+  'the internet':['Online activities and safety','Following and giving instructions','Digital communication'],
+  'adventures':['Past experiences','Travel and adventure activities','Narrating an event'],
+  'tourism':['Places and directions','Travel arrangements','Describing a holiday'],
+  'chores':['Household responsibilities','Requests and obligations','Routines at home'],
+  'science':['Scientific discoveries','Processes and experiments','Explaining cause and result'],
+  'natural forces':['Weather and natural events','Predictions and precautions','Disasters and safety']
+ },
  'LGS Matematik':{
   'çarpanlar ve katlar':['Çarpan ve kat','EBOB-EKOK ve aralarında asal sayılar'],
   'üslü ifadeler':['Üslü ifadelerin kuralları','Ondalık ve bilimsel gösterim'],
@@ -237,14 +406,18 @@ const compactSubtopicMap={
   'cebirsel ifadeler ve özdeşlikler':['Cebirsel ifadeler','Özdeşlikler','Çarpanlara ayırma'],
   'doğrusal denklemler':['Bir bilinmeyenli denklemler','Koordinat sistemi','Doğrusal ilişki ve grafik'],
   'eşitsizlikler':['Eşitsizlik kurma','Sayı doğrusu','Problem uygulamaları'],
-  'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı ve benzerlik','Üçgen alanı ve problem uygulamaları']
+  'basit olayların olma olasılığı':['Olasılık kavramı','Basit olayların olasılığı','Olasılık deneyleri ve problem uygulamaları'],
+  'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı ve benzerlik','Üçgen alanı ve problem uygulamaları'],
+  'eşlik ve benzerlik':['Üçgenlerde eşlik','Üçgenlerde benzerlik','Benzerlik oranı ve uygulamaları'],
+  'dönüşüm geometrisi':['Öteleme ve yansıma','Dönme ve simetri','Dönüşüm uygulamaları'],
+  'geometrik cisimler':['Prizma ve küp','Silindir ve koni','Alan ve hacim uygulamaları']
  }
 };
 const isSubtopicRecord=topic=>topic?.id?.includes('--subtopic-');
 function compactSubtopicLabels(topic){
  if(!compactTopicsPreview||isSubtopicRecord(topic))return [];
  const subject=compactSubtopicMap[topic.subject],title=topic.title.toLocaleLowerCase('tr');
- return subject?.[title]||[];
+ return subject?.[title]||subject?.[topic.title.toLowerCase()]||[];
 }
 function subtopicId(topic,index){return topic.id+'--subtopic-'+index;}
 function compactSubtopics(topic){
