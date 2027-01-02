@@ -196,48 +196,48 @@ const compactSubtopicMap={
   'üslü ve köklü ifadeler':['Üslü ifadelerin kuralları','Köklü ifadelerde işlemler','Ondalık ve bilimsel gösterim'],
   'denklemler ve eşitsizlikler':['Birinci dereceden denklemler','Eşitsizlikler ve sayı aralıkları','Mutlak değerli denklemler'],
   'oran ve orantı':['Doğru ve ters orantı','Oran-orantı problemleri','Birim oran'],
-  'problemler':['Sayı ve kesir problemleri','Yaş, yüzde ve kâr-zarar problemleri','Hareket, işçi ve karışım problemleri'],
-  'kümeler':['Küme gösterimi ve alt kümeler','Kümelerde birleşim, kesişim ve fark','Kartezyen çarpım'],
-  'fonksiyonlar':['Fonksiyon kavramı ve tanım kümesi','Fonksiyonlarda işlemler','Grafik ve tablo yorumlama'],
-  'olasılık':['Örnek uzay ve olay','Basit olasılık','Sayma ilkeleri']
+  'problemler':['Sayı ve kesir problemleri','Yaş, yüzde, kâr-zarar ve faiz problemleri','Hareket ve işçi problemleri','Karışım, grafik ve günlük hayat problemleri'],
+  'kümeler':['Küme gösterimi ve alt kümeler','Kümelerde birleşim, kesişim, fark ve tümleme','Kartezyen çarpım ve uygulamaları'],
+  'fonksiyonlar':['Fonksiyon kavramı ve tanım kümesi','Fonksiyonlarda işlemler ve bileşke','Grafik, tablo ve fonksiyon yorumlama'],
+  'olasılık':['Örnek uzay ve olay','Basit olasılık','Sayma ilkeleri ve problem uygulamaları']
  },
  'TYT Türkçe':{
   'sözcükte anlam':['Gerçek, mecaz ve terim anlam','Eş, zıt ve yakın anlam','Deyim ve atasözleri'],
   'cümlede anlam':['Neden-sonuç, amaç-sonuç ve koşul','Öznel-nesnel yargı','Çıkarım ve cümle yorumu'],
-  'paragrafta anlam':['Konu, ana düşünce ve yardımcı düşünce','Paragrafın yapısı','Anlatım teknikleri ve düşünceyi geliştirme yolları'],
+  'paragrafta anlam':['Konu, ana düşünce ve yardımcı düşünce','Paragrafın yapısı ve akışı','Anlatım teknikleri','Düşünceyi geliştirme yolları'],
   'sözcük türleri':['İsim, sıfat ve zamir','Zarf, edat, bağlaç ve ünlem','Fiil ve fiilimsi'],
   'cümlenin ögeleri':['Yüklem ve özne','Nesne, dolaylı tümleç ve zarf tümleci','Öge bulma uygulamaları'],
   'yazım kuralları':['Büyük harflerin kullanımı','Birleşik kelimeler ve ayrı yazım','Sayıların ve kısaltmaların yazımı'],
   'noktalama işaretleri':['Virgül, nokta ve noktalı virgül','İki nokta, tırnak ve parantez','Noktalama uygulamaları'],
-  'anlatım bozuklukları':['Anlama dayalı bozukluklar','Yapıya dayalı bozukluklar','Cümle düzeltme uygulamaları']
+  'anlatım bozuklukları':['Anlama dayalı bozukluklar','Yapıya dayalı bozukluklar','Cümle düzeltme ve anlatım uygulamaları']
  },
  'TYT Geometri':{
   'doğruda ve üçgende açılar':['Açı çeşitleri ve açı ölçüsü','Doğruda açılar','Üçgende açı özellikleri'],
-  'üçgenler':['Üçgende kenar bağıntıları','Eşlik ve benzerlik','Üçgende alan'],
+  'üçgenler':['Üçgende kenar ve açı bağıntıları','Eşlik ve benzerlik','Üçgende yardımcı elemanlar','Üçgende alan'],
   'çokgenler ve dörtgenler':['Çokgenlerde açı','Dörtgenlerin özellikleri','Paralelkenar, dikdörtgen ve kare'],
   'çember ve daire':['Çemberde açı ve uzunluk','Dairede alan ve çevre','Teğet ve kiriş'],
-  'katı cisimler':['Prizma ve küp','Silindir ve koni','Küre, alan ve hacim']
+  'katı cisimler':['Prizma ve küp','Silindir ve koni','Küre','Alan ve hacim uygulamaları']
  },
  'AYT Matematik':{
-  'fonksiyonlar':['Fonksiyon çeşitleri','Bileşke ve ters fonksiyon','Fonksiyon grafikleri'],
+  'fonksiyonlar':['Fonksiyon çeşitleri ve dönüşümler','Bileşke ve ters fonksiyon','Fonksiyon grafikleri ve uygulamaları'],
   'polinomlar':['Polinom kavramı ve işlemler','Polinomlarda bölme','Çarpanlara ayırma ve kalan teoremi'],
   'ikinci dereceden denklemler':['Kökler ve diskriminant','Kök-katsayı ilişkileri','İkinci dereceden eşitsizlikler'],
-  'trigonometri':['Yönlü açılar ve birim çember','Trigonometrik fonksiyonlar','Toplam-fark ve iki kat açı'],
+  'trigonometri':['Yönlü açılar ve birim çember','Trigonometrik fonksiyonlar ve grafikler','Toplam-fark ve iki kat açı','Trigonometrik denklemler'],
   'logaritma':['Üstel fonksiyon ve logaritma','Logaritma kuralları','Logaritmik denklemler'],
   'diziler':['Dizi kavramı','Aritmetik ve geometrik diziler','Seriler'],
   'limit':['Limit kavramı','Süreklilik','Belirsizlikler'],
   'türev':['Türev tanımı ve kuralları','Artan-azalan fonksiyonlar','Maksimum-minimum problemleri'],
-  'integral':['Belirsiz integral','Belirli integral','Alan ve hacim uygulamaları']
+  'integral':['Belirsiz integral','Belirli integral','Alan uygulamaları','Hacim ve dönüşüm uygulamaları']
  },
  'LGS Matematik':{
-  'çarpanlar ve katlar':['Çarpan ve kat','EBOB-EKOK','Aralarında asal sayılar'],
+  'çarpanlar ve katlar':['Çarpan ve kat','EBOB-EKOK ve aralarında asal sayılar'],
   'üslü ifadeler':['Üslü ifadelerin kuralları','Ondalık ve bilimsel gösterim'],
   'kareköklü ifadeler':['Karekök kavramı','Köklü ifadelerde işlemler','Gerçek sayılar'],
-  'veri analizi':['Sütun, daire ve çizgi grafiği','Veri yorumlama','Ortalama ve açıklık'],
+  'veri analizi':['Sütun, daire ve çizgi grafiği','Veri yorumlama','Ortalama, açıklık ve karşılaştırma'],
   'cebirsel ifadeler ve özdeşlikler':['Cebirsel ifadeler','Özdeşlikler','Çarpanlara ayırma'],
   'doğrusal denklemler':['Bir bilinmeyenli denklemler','Koordinat sistemi','Doğrusal ilişki ve grafik'],
   'eşitsizlikler':['Eşitsizlik kurma','Sayı doğrusu','Problem uygulamaları'],
-  'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı','Üçgen alanı']
+  'üçgenler':['Üçgende açı ve kenar','Pisagor bağıntısı ve benzerlik','Üçgen alanı ve problem uygulamaları']
  }
 };
 const isSubtopicRecord=topic=>topic?.id?.includes('--subtopic-');
@@ -252,13 +252,14 @@ function compactSubtopics(topic){
 }
 function ensureCompactSubtopicRecords(){
  if(!compactTopicsPreview)return;
- const additions=[];
+ const additions=[],updates=[];
  for(const topic of state.topics.filter(topic=>!isSubtopicRecord(topic))){
-  compactSubtopicLabels(topic).forEach((label,index)=>{if(!state.topics.some(child=>child.id===subtopicId(topic,index)))additions.push({id:subtopicId(topic,index),subject:topic.subject,title:label,status:0});});
+  compactSubtopicLabels(topic).forEach((label,index)=>{const existing=state.topics.find(child=>child.id===subtopicId(topic,index));if(!existing)additions.push({id:subtopicId(topic,index),subject:topic.subject,title:label,status:0});else if(existing.title!==label)updates.push([existing,label]);});
  }
- if(additions.length){
-  if(window.YKSCloud?.state?.ready)mutate(()=>state.topics.push(...additions));
-  else{state.topics.push(...additions);save();}
+ if(additions.length||updates.length){
+  const apply=()=>{state.topics.push(...additions);for(const [topic,label] of updates)topic.title=label;};
+  if(window.YKSCloud?.state?.ready)mutate(apply);
+  else{apply();save();}
  }
 }
 function studyTopics(){
